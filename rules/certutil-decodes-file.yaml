@@ -1,0 +1,23 @@
+schema: 1
+id: certutil-decodes-file
+name: 'certutil was used to unpack a file'
+description: 'certutil decoded a file from Base64 or hexadecimal text.'
+version: 1
+severity: medium
+severity_reason: 'It is a way to bring a program past a filter as harmless text.'
+confidence: 65
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1140/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['certutil.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['*-decode*', '*/decode*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Administrators converting certificates.'

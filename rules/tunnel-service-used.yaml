@@ -1,0 +1,29 @@
+schema: 1
+id: tunnel-service-used
+name: 'Service that makes this computer reachable was looked up'
+description: 'A program asked for the address of a tunnel service, such as ngrok.'
+version: 1
+severity: low
+severity_reason: 'A tunnel lets others in past the firewall. Developers use them every day.'
+confidence: 50
+tags: [command-and-control]
+references:
+  - https://attack.mitre.org/techniques/T1572/
+source: dns_query
+conditions:
+  all:
+    - field: dns.name
+      operator: matches
+      value:
+        - '*.ngrok.io'
+        - '*.ngrok.com'
+        - '*.ngrok-free.app'
+        - '*.trycloudflare.com'
+        - '*.serveo.net'
+        - 'serveo.net'
+        - '*.loca.lt'
+        - '*.localhost.run'
+        - '*.portmap.io'
+evidence:
+  include: [dns.name, process.name, process.path]
+false_positives: 'Developers showing work in progress, and visiting such an address.'

@@ -1,0 +1,26 @@
+schema: 1
+id: autostart-added-by-command
+name: 'Program was added to start at sign-in by a command'
+description: 'reg or PowerShell wrote to a Run key, whose programs start at sign-in.'
+version: 1
+severity: medium
+severity_reason: 'Installers write there directly. A command is less usual.'
+confidence: 60
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['reg.exe', 'powershell.exe', 'pwsh.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['* add *', '*-ItemProperty*']
+    - field: process.command_line
+      operator: contains
+      value: '\CurrentVersion\Run'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Setup scripts of small tools.'

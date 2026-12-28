@@ -1,0 +1,21 @@
+schema: 1
+id: unexpected-shutdown
+name: 'Computer stopped without shutting down'
+description: 'Windows found at its start that it had not been shut down properly.'
+version: 1
+severity: low
+severity_reason: 'The cause can be a power cut, a crash or a failing part. It matters when it repeats.'
+confidence: 60
+tags: [health]
+source: log_record
+conditions:
+  all:
+    - field: event.provider
+      operator: equals
+      value: 'Microsoft-Windows-Kernel-Power'
+    - field: event.id
+      operator: equals
+      value: 41
+evidence:
+  include: [event.summary, log.channel]
+false_positives: 'Holding the power button, or an empty battery.'

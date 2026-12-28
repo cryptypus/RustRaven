@@ -1,0 +1,33 @@
+schema: 1
+id: event-log-cleared
+name: Windows event log was cleared
+description: Someone cleared the Security log or another event log. Windows records this as the first new entry.
+version: 1
+severity: high
+severity_reason: >-
+  Clearing a log removes the record of what happened before. Windows never needs it,
+  because full logs overwrite their oldest entries.
+confidence: 80
+tags: [defense-evasion, log]
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+source: log_record
+conditions:
+  any:
+    - all:
+        - field: log.channel
+          operator: equals
+          value: Security
+        - field: event.id
+          operator: equals
+          value: 1102
+    - all:
+        - field: event.provider
+          operator: equals
+          value: Microsoft-Windows-Eventlog
+        - field: event.id
+          operator: equals
+          value: 104
+evidence:
+  include: [log.channel, event.summary, user.name, data.SubjectUserName, data.Channel]
+false_positives: Administrators who clear logs while solving a problem, and cleaning tools.

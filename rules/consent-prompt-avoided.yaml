@@ -1,0 +1,36 @@
+schema: 1
+id: consent-prompt-avoided
+name: 'Program that gets rights without asking started a shell'
+description: 'A Windows program that receives administrator rights without a question started a shell.'
+version: 1
+severity: high
+severity_reason: 'This is a known way around the question for permission.'
+confidence: 80
+tags: [privilege-escalation]
+references:
+  - https://attack.mitre.org/techniques/T1548/002/
+source: process_created
+conditions:
+  all:
+    - field: process.parent_name
+      operator: in
+      value:
+        - 'fodhelper.exe'
+        - 'computerdefaults.exe'
+        - 'eventvwr.exe'
+        - 'sdclt.exe'
+        - 'slui.exe'
+        - 'wsreset.exe'
+    - field: process.name
+      operator: in
+      value:
+        - 'cmd.exe'
+        - 'powershell.exe'
+        - 'pwsh.exe'
+        - 'wscript.exe'
+        - 'cscript.exe'
+        - 'mshta.exe'
+        - 'rundll32.exe'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'None known.'

@@ -1,0 +1,23 @@
+schema: 1
+id: directory-database-copied
+name: 'Passwords of a Windows domain were copied'
+description: 'ntdsutil was asked for a copy of the domain database, or its file was read by command.'
+version: 1
+severity: high
+severity_reason: 'It holds the passwords of all accounts in the organisation.'
+confidence: 85
+tags: [credentials]
+references:
+  - https://attack.mitre.org/techniques/T1003/003/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['ntdsutil.exe', 'esentutl.exe', 'cmd.exe', 'powershell.exe', 'pwsh.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['*ntdsutil*ifm*', '*ntds.dit*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Setting up another domain controller from a copy.'

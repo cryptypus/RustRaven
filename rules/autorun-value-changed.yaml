@@ -1,0 +1,32 @@
+schema: 1
+id: autorun-value-changed
+name: Program added to start at sign-in
+description: >-
+  A value was created or changed in a Run or RunOnce registry key. Windows starts the
+  programs listed there when a user signs in.
+version: 1
+severity: low
+severity_reason: >-
+  Many ordinary programs start this way. It matters because unwanted software uses the
+  same place to return after a restart.
+confidence: 50
+tags: [persistence, registry]
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+source: registry_changed
+conditions:
+  all:
+    - field: registry.key
+      operator: ends_with
+      value:
+        - '\Microsoft\Windows\CurrentVersion\Run'
+        - '\Microsoft\Windows\CurrentVersion\RunOnce'
+        - '\Microsoft\Windows\CurrentVersion\Policies\Explorer\Run'
+    - field: registry.change
+      operator: in
+      value: [created, modified]
+    - field: registry.value
+      operator: exists
+evidence:
+  include: [registry.key, registry.value, registry.old, registry.new, process.name]
+false_positives: Installing or updating programs that start with Windows, such as chat and cloud storage clients.

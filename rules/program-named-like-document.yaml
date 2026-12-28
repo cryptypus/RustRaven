@@ -1,0 +1,38 @@
+schema: 1
+id: program-named-like-document
+name: 'Program has the name of a document'
+description: 'The name of a program looks like that of a document, such as invoice.pdf.exe.'
+version: 1
+severity: high
+severity_reason: 'Windows hides the last part of the name by default, so it is taken for a document.'
+confidence: 85
+tags: [masquerading]
+references:
+  - https://attack.mitre.org/techniques/T1036/007/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: matches
+      value:
+        - '*.pdf.exe'
+        - '*.pdf.scr'
+        - '*.doc.exe'
+        - '*.doc.scr'
+        - '*.docx.exe'
+        - '*.docx.scr'
+        - '*.xls.exe'
+        - '*.xls.scr'
+        - '*.xlsx.exe'
+        - '*.xlsx.scr'
+        - '*.jpg.exe'
+        - '*.jpg.scr'
+        - '*.png.exe'
+        - '*.png.scr'
+        - '*.txt.exe'
+        - '*.txt.scr'
+        - '*.zip.exe'
+        - '*.zip.scr'
+evidence:
+  include: [process.path, process.command_line, process.parent_name, process.user]
+false_positives: 'None known.'

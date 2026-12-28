@@ -1,0 +1,27 @@
+schema: 1
+id: remote-command-tool
+name: 'Tool for commands on other computers was started'
+description: 'PsExec or a similar tool ran, or its service was started by another computer.'
+version: 1
+severity: medium
+severity_reason: 'Administrators use it, and so does whoever moves from one computer to the next.'
+confidence: 60
+tags: [lateral-movement]
+references:
+  - https://attack.mitre.org/techniques/T1569/002/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value:
+        - 'psexec.exe'
+        - 'psexec64.exe'
+        - 'psexesvc.exe'
+        - 'paexec.exe'
+        - 'remcom.exe'
+        - 'remcomsvc.exe'
+        - 'csexec.exe'
+evidence:
+  include: [process.path, process.command_line, process.parent_name, process.user]
+false_positives: 'Administrators and scripts that maintain computers do this on purpose.'

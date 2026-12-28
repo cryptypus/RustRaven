@@ -1,0 +1,28 @@
+[package]
+name = "rustraven-desktop"
+description = "RustRaven desktop shell"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "rustraven-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+rustraven-ipc.workspace = true
+rustraven-runtime.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tokio.workspace = true
+
+[features]
+# Set by the Tauri CLI for release bundles; serves embedded assets instead of the dev server.
+custom-protocol = ["tauri/custom-protocol"]
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+schema: 1
+id: regsvr32-runs-script
+name: 'regsvr32 was used to run a script'
+description: 'regsvr32 was started with the library that runs script files.'
+version: 1
+severity: high
+severity_reason: 'It runs scripts through a trusted program and so avoids rules against unknown ones.'
+confidence: 80
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1218/010/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['regsvr32.exe']
+    - field: process.command_line
+      operator: contains
+      value: 'scrobj.dll'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'A few old installers.'

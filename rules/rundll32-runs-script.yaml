@@ -1,0 +1,23 @@
+schema: 1
+id: rundll32-runs-script
+name: 'rundll32 was used to run a script'
+description: 'rundll32 was started with script text in its command line.'
+version: 1
+severity: high
+severity_reason: 'The program is meant for libraries. Script text there is a known trick.'
+confidence: 85
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1218/011/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['rundll32.exe']
+    - field: process.command_line
+      operator: contains
+      value: ['javascript:', 'vbscript:', 'RunHTMLApplication']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'None known.'

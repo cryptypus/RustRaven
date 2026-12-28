@@ -1,0 +1,23 @@
+schema: 1
+id: event-log-cleared-by-command
+name: 'Command to clear an event log'
+description: 'A command was started that empties a Windows event log.'
+version: 1
+severity: high
+severity_reason: 'It removes the record of what happened before.'
+confidence: 80
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['wevtutil.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['* cl *', '*clear-log*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Cleaning tools, and administrators solving a problem.'

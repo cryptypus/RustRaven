@@ -1,0 +1,40 @@
+schema: 1
+id: powershell-encoded-command
+name: PowerShell started with an encoded command
+description: >-
+  PowerShell was given its command in Base64. The text can be decoded from the command
+  line, but it is not readable at a glance.
+version: 1
+severity: medium
+severity_reason: >-
+  Encoding hides what a command does from people and simple tools. Management software
+  uses it as well, only to avoid problems with quotes.
+confidence: 60
+tags: [execution, powershell]
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: [powershell.exe, pwsh.exe]
+    # PowerShell accepts any beginning of -EncodedCommand, and -ec.
+    - field: process.command_line
+      operator: matches
+      value:
+        - '* -e *'
+        - '* -ec *'
+        - '* -en *'
+        - '* -enc *'
+        - '* -enco*'
+        - '* /e *'
+        - '* /ec *'
+        - '* /en *'
+        - '* /enc *'
+        - '* /enco*'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: >-
+  Software deployment, monitoring agents and some installers. Decode the command to see
+  what it does, and look at the program that started it.

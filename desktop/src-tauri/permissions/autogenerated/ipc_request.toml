@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ipc-request"
+description = "Enables the ipc_request command without any pre-configured scope."
+commands.allow = ["ipc_request"]
+
+[[permission]]
+identifier = "deny-ipc-request"
+description = "Denies the ipc_request command without any pre-configured scope."
+commands.deny = ["ipc_request"]

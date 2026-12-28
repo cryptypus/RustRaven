@@ -1,0 +1,23 @@
+schema: 1
+id: sign-in-process-dumped
+name: 'Dump tool was pointed at the sign-in process'
+description: 'ProcDump was started with the name of lsass, the process that holds passwords.'
+version: 1
+severity: high
+severity_reason: 'Its memory contains credentials of everyone who is signed in.'
+confidence: 85
+tags: [credentials]
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['procdump.exe', 'procdump64.exe', 'procdump64a.exe']
+    - field: process.command_line
+      operator: contains
+      value: 'lsass'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Microsoft support asking for such a file.'

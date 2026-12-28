@@ -1,0 +1,23 @@
+schema: 1
+id: antivirus-check-bypassed
+name: 'PowerShell tried to avoid the antivirus'
+description: 'A command contains names that are used to switch off the check of scripts.'
+version: 1
+severity: high
+severity_reason: 'There is no ordinary reason to touch this part of Windows.'
+confidence: 85
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['powershell.exe', 'pwsh.exe']
+    - field: process.command_line
+      operator: contains
+      value: ['AmsiUtils', 'amsiInitFailed', 'AmsiScanBuffer', 'amsiContext']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Security training and research.'

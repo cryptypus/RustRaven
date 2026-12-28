@@ -1,0 +1,23 @@
+schema: 1
+id: script-from-download-folder
+name: 'Script was started from a download or temporary folder'
+description: 'Windows Script Host ran a script from Downloads or a temporary folder.'
+version: 1
+severity: medium
+severity_reason: 'Scripts sent by mail or offered by websites end up in these folders.'
+confidence: 60
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1059/005/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['wscript.exe', 'cscript.exe']
+    - field: process.command_line
+      operator: contains
+      value: ['\Downloads\', '\AppData\Local\Temp\', '\Windows\Temp\', '\INetCache\']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Installers that use small scripts.'

@@ -1,0 +1,47 @@
+schema: 1
+id: system-name-outside-system-folder
+name: Program with the name of a system process in an unusual folder
+description: >-
+  A program has the name of a Windows system process, but does not run from the folder
+  where Windows keeps it. A familiar name can hide an unknown program in a process list.
+version: 1
+severity: high
+severity_reason: >-
+  Windows runs these programs only from its own folders, and there is little reason for
+  other software to use their names.
+confidence: 75
+tags: [masquerading]
+references:
+  - https://attack.mitre.org/techniques/T1036/005/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value:
+        - conhost.exe
+        - csrss.exe
+        - dwm.exe
+        - lsaiso.exe
+        - lsass.exe
+        - runtimebroker.exe
+        - services.exe
+        - smss.exe
+        - spoolsv.exe
+        - svchost.exe
+        - taskhostw.exe
+        - wininit.exe
+        - winlogon.exe
+    # Only complete paths can be judged: a drive letter or a network share.
+    - field: process.path
+      operator: matches
+      value: ['?:\*', '\\*']
+    - not:
+        field: process.path
+        operator: matches
+        value: ['?:\Windows\System32\*', '?:\Windows\SysWOW64\*', '?:\Windows\WinSxS\*']
+evidence:
+  include: [process.path, process.command_line, process.parent_name, process.user]
+false_positives: >-
+  Windows upgrades and containers run copies of system files from other folders, and
+  Windows can be installed in a folder with another name.

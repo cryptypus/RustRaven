@@ -1,0 +1,35 @@
+schema: 1
+id: pdf-reader-starts-shell
+name: 'PDF reader started a shell'
+description: 'A program for PDF files started a shell or script host.'
+version: 1
+severity: high
+severity_reason: 'Reading a document needs no commands.'
+confidence: 75
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+source: process_created
+conditions:
+  all:
+    - field: process.parent_name
+      operator: in
+      value:
+        - 'acrord32.exe'
+        - 'acrobat.exe'
+        - 'foxitpdfreader.exe'
+        - 'foxitreader.exe'
+        - 'sumatrapdf.exe'
+    - field: process.name
+      operator: in
+      value:
+        - 'cmd.exe'
+        - 'powershell.exe'
+        - 'pwsh.exe'
+        - 'wscript.exe'
+        - 'cscript.exe'
+        - 'mshta.exe'
+        - 'rundll32.exe'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Extensions that open files with other programs.'

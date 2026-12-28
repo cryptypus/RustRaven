@@ -1,0 +1,26 @@
+schema: 1
+id: administrator-added
+name: 'Account became an administrator'
+description: 'An account was added to the local group of administrators. Needs the Security channel, which is off at first.'
+version: 1
+severity: high
+severity_reason: 'It can then change everything on this computer.'
+confidence: 70
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1098/
+source: log_record
+conditions:
+  all:
+    - field: log.channel
+      operator: equals
+      value: 'Security'
+    - field: event.id
+      operator: equals
+      value: 4732
+    - field: data.TargetSid
+      operator: equals
+      value: 'S-1-5-32-544'
+evidence:
+  include: [data.MemberSid, data.MemberName, data.SubjectUserName]
+false_positives: 'Setting up a computer.'

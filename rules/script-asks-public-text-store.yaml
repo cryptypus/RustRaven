@@ -1,0 +1,40 @@
+schema: 1
+id: script-asks-public-text-store
+name: 'Script asked for a public text or file store'
+description: 'A shell or script host looked up a site where anyone can place text or files.'
+version: 1
+severity: medium
+severity_reason: 'Scripts fetch their next step from there, because the site itself is trusted.'
+confidence: 55
+tags: [command-and-control]
+references:
+  - https://attack.mitre.org/techniques/T1102/
+source: dns_query
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value:
+        - 'cmd.exe'
+        - 'powershell.exe'
+        - 'pwsh.exe'
+        - 'wscript.exe'
+        - 'cscript.exe'
+        - 'mshta.exe'
+        - 'rundll32.exe'
+    - field: dns.name
+      operator: in
+      value:
+        - 'pastebin.com'
+        - 'paste.ee'
+        - 'rentry.co'
+        - 'transfer.sh'
+        - 'ix.io'
+        - '0x0.st'
+        - 'raw.githubusercontent.com'
+        - 'gist.githubusercontent.com'
+        - 'api.telegram.org'
+        - 'cdn.discordapp.com'
+evidence:
+  include: [dns.name, process.name, process.path]
+false_positives: 'Installers of developer tools that load scripts from GitHub.'

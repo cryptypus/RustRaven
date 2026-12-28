@@ -1,0 +1,36 @@
+schema: 1
+id: failed-logons-many-accounts
+name: Failed sign-ins for many accounts from one address
+description: >-
+  Windows recorded failed sign-ins for at least 5 different accounts from the same
+  address within 10 minutes.
+version: 1
+severity: high
+severity_reason: >-
+  Trying a few passwords on many accounts avoids account lockout, and people seldom do it
+  by accident.
+confidence: 70
+tags: [credentials, logon]
+references:
+  - https://attack.mitre.org/techniques/T1110/003/
+source: log_record
+conditions:
+  all:
+    - field: log.channel
+      operator: equals
+      value: Security
+    - field: event.id
+      operator: equals
+      value: 4625
+    # A dash means that Windows did not know the address.
+    - field: data.IpAddress
+      operator: not_equals
+      value: '-'
+count:
+  at_least: 5
+  within: 10m
+  group_by: data.IpAddress
+  distinct: data.TargetUserName
+evidence:
+  include: [data.IpAddress, data.TargetUserName, data.LogonType, data.SubStatus]
+false_positives: Terminal servers, proxies and shared computers, where many people use one address.

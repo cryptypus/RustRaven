@@ -1,0 +1,23 @@
+schema: 1
+id: backup-catalog-deleted
+name: 'Backups of Windows were deleted'
+description: 'A command deleted backups, or the list of them.'
+version: 1
+severity: high
+severity_reason: 'Without backups the computer cannot be restored after an attack.'
+confidence: 75
+tags: [impact]
+references:
+  - https://attack.mitre.org/techniques/T1490/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['wbadmin.exe']
+    - field: process.command_line
+      operator: matches
+      value: '*delete*'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Administrators who remove old backups.'

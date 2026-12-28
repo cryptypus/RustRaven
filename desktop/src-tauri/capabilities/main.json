@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The main window may call ipc_request, control its own frame, and show Windows' dialog for choosing a file or folder.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-ipc-request",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "dialog:allow-open"
+  ]
+}

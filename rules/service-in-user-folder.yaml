@@ -1,0 +1,29 @@
+schema: 1
+id: service-in-user-folder
+name: Service runs a program from a user-writable folder
+description: >-
+  A service was created, or its program was changed, and the program lies in a user's
+  profile or a temporary folder.
+version: 1
+severity: high
+severity_reason: >-
+  Services usually run with high privileges. If ordinary programs can replace the file,
+  they can gain those privileges.
+confidence: 65
+tags: [persistence, service]
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+source: service_changed
+conditions:
+  all:
+    - field: service.change
+      operator: in
+      value: [created, path]
+    - field: service.path
+      operator: contains
+      value: ['\Users\', '\Windows\Temp\', '%TEMP%', '%APPDATA%', '%LOCALAPPDATA%', '%USERPROFILE%']
+evidence:
+  include: [service.name, service.display_name, service.path, service.start]
+false_positives: >-
+  Development tools, and a few programs that install themselves for one user but still
+  need a service.

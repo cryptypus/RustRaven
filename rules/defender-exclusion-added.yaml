@@ -1,0 +1,23 @@
+schema: 1
+id: defender-exclusion-added
+name: 'Exception for Microsoft Defender was added by a command'
+description: 'PowerShell told the antivirus to ignore a file, folder or program.'
+version: 1
+severity: high
+severity_reason: 'Whatever is in the exception is no longer checked.'
+confidence: 70
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['powershell.exe', 'pwsh.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['*Add-MpPreference*-Exclusion*', '*Set-MpPreference*-Exclusion*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Installers of games and development tools, and administrators.'

@@ -1,0 +1,26 @@
+schema: 1
+id: program-start-redirected
+name: 'Start of a program was redirected'
+description: 'A setting makes Windows start another program in place of the one that was asked for.'
+version: 1
+severity: high
+severity_reason: 'Placed on a tool of the sign-in screen, it gives full access without a password.'
+confidence: 75
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1546/012/
+source: registry_changed
+conditions:
+  all:
+    - field: registry.key
+      operator: contains
+      value: '\Image File Execution Options\'
+    - field: registry.value
+      operator: equals
+      value: 'Debugger'
+    - field: registry.change
+      operator: in
+      value: ['created', 'modified']
+evidence:
+  include: [registry.key, registry.value, registry.old, registry.new, process.name]
+false_positives: 'Developers, and replacements for the task manager.'

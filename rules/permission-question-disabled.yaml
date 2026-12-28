@@ -1,0 +1,29 @@
+schema: 1
+id: permission-question-disabled
+name: 'Question for administrator rights was turned off'
+description: 'The setting that makes Windows ask before a program gets administrator rights was changed to off.'
+version: 1
+severity: high
+severity_reason: 'Every program can then take full rights unnoticed.'
+confidence: 75
+tags: [privilege-escalation]
+references:
+  - https://attack.mitre.org/techniques/T1548/002/
+source: registry_changed
+conditions:
+  all:
+    - field: registry.key
+      operator: ends_with
+      value: '\CurrentVersion\Policies\System'
+    - field: registry.value
+      operator: in
+      value: ['EnableLUA', 'ConsentPromptBehaviorAdmin']
+    - field: registry.change
+      operator: in
+      value: ['created', 'modified']
+    - field: registry.new
+      operator: in
+      value: ['0', '0x0', '0x00000000']
+evidence:
+  include: [registry.key, registry.value, registry.old, registry.new, process.name]
+false_positives: 'People who find the question annoying.'

@@ -1,0 +1,25 @@
+schema: 1
+id: browser-starts-downloaded-program
+name: Browser started a program from Downloads or a temporary folder
+description: A web browser directly started a program that lies in a Downloads or temporary folder.
+version: 1
+severity: low
+severity_reason: >-
+  This is how most people install software, so it is only useful together with other
+  findings or when nobody remembers the download.
+confidence: 40
+tags: [execution, download]
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+source: process_created
+conditions:
+  all:
+    - field: process.parent_name
+      operator: in
+      value: [chrome.exe, msedge.exe, firefox.exe, brave.exe, opera.exe, vivaldi.exe, iexplore.exe]
+    - field: process.path
+      operator: contains
+      value: ['\Downloads\', '\AppData\Local\Temp\', '\Windows\Temp\']
+evidence:
+  include: [process.path, process.command_line, process.parent_name, process.user]
+false_positives: Ordinary installers opened from the browser's download list, and browser updates.

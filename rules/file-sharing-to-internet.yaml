@@ -1,0 +1,37 @@
+schema: 1
+id: file-sharing-to-internet
+name: 'File sharing with a computer on the internet'
+description: 'This computer connected to the file sharing port of an address outside the local network.'
+version: 1
+severity: high
+severity_reason: 'Windows sends sign-in data with such connections, which the other side can misuse.'
+confidence: 70
+tags: [credentials]
+references:
+  - https://attack.mitre.org/techniques/T1187/
+source: network_connection
+conditions:
+  all:
+    - field: network.remote_port
+      operator: in
+      value: [139, 445]
+    - field: network.remote_address
+      operator: exists
+    - not:
+        field: network.remote_address
+        operator: in_network
+        value:
+          - '10.0.0.0/8'
+          - '100.64.0.0/10'
+          - '127.0.0.0/8'
+          - '169.254.0.0/16'
+          - '172.16.0.0/12'
+          - '192.168.0.0/16'
+          - '224.0.0.0/3'
+          - '::/127'
+          - 'fc00::/7'
+          - 'fe80::/10'
+          - 'ff00::/8'
+evidence:
+  include: [process.name, process.path, network.remote_address, network.remote_port]
+false_positives: 'Cloud storage that is used as a network drive, such as Azure Files.'

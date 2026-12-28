@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "react/exhaustive-deps": "error",
+    "import/no-unassigned-import": "off",
+    "typescript/no-explicit-any": "error",
+
+    // Trees, grids, tab strips, splitters and pickers have no native element. They follow
+    // the ARIA patterns, where one container takes focus and handles keys for its items.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/interactive-supports-focus": "off",
+    "jsx-a11y/no-noninteractive-tabindex": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+
+    // Only relevant with the React Compiler, which this project does not use.
+    "react/incompatible-library": "off"
+  },
+  "ignorePatterns": ["src/ipc/bindings"]
+}

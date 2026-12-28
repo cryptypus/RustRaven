@@ -1,0 +1,20 @@
+schema: 1
+id: tor-address-looked-up
+name: 'Address of the Tor network was looked up'
+description: 'A program asked for a name ending in .onion.'
+version: 1
+severity: medium
+severity_reason: 'Such names only work inside the Tor network. The question itself shows that a program expects it.'
+confidence: 60
+tags: [command-and-control]
+references:
+  - https://attack.mitre.org/techniques/T1090/003/
+source: dns_query
+conditions:
+  all:
+    - field: dns.name
+      operator: ends_with
+      value: '.onion'
+evidence:
+  include: [dns.name, process.name, process.path]
+false_positives: 'A link that was opened in an ordinary browser.'

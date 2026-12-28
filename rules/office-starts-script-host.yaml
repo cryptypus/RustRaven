@@ -1,0 +1,29 @@
+schema: 1
+id: office-starts-script-host
+name: Office application started a script host or shell
+description: >-
+  Word, Excel, PowerPoint, Outlook or another Office application started a program that
+  runs commands or scripts. Documents with harmful macros often do this.
+version: 1
+severity: high
+severity_reason: >-
+  Office applications rarely need a shell, and this is a common first step after someone
+  opens a harmful document.
+confidence: 70
+tags: [execution, office]
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+source: process_created
+conditions:
+  all:
+    - field: process.parent_name
+      operator: in
+      value: [winword.exe, excel.exe, powerpnt.exe, outlook.exe, onenote.exe, msaccess.exe, mspub.exe, visio.exe]
+    - field: process.name
+      operator: in
+      value: [cmd.exe, powershell.exe, pwsh.exe, wscript.exe, cscript.exe, mshta.exe]
+evidence:
+  include: [process.command_line, process.path, process.parent_path, process.user]
+false_positives: >-
+  Office add-ins and company macros that call scripts, and links to scripts opened from a
+  document. Check whether the command line belongs to a tool you know.

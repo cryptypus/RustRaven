@@ -1,0 +1,23 @@
+schema: 1
+id: shadow-copies-deleted
+name: 'Shadow copies were deleted'
+description: 'A command deleted the copies from which Windows restores earlier versions of files.'
+version: 1
+severity: high
+severity_reason: 'Ransomware does this first, so that files cannot be restored. Few people ever need it.'
+confidence: 80
+tags: [impact]
+references:
+  - https://attack.mitre.org/techniques/T1490/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['vssadmin.exe', 'wmic.exe', 'diskshadow.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['*delete*shadow*', '*shadow*delete*', '*resize*shadowstorage*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Backup software and administrators who free disk space.'

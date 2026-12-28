@@ -1,0 +1,23 @@
+schema: 1
+id: mshta-runs-script
+name: 'mshta was started with script text'
+description: 'mshta was started with a script directly in its command line.'
+version: 1
+severity: high
+severity_reason: 'It runs scripts outside the protection of a browser.'
+confidence: 80
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1218/005/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['mshta.exe']
+    - field: process.command_line
+      operator: contains
+      value: ['javascript:', 'vbscript:']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Very old administration tools.'

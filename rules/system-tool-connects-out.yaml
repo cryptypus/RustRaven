@@ -1,0 +1,47 @@
+schema: 1
+id: system-tool-connects-out
+name: 'Windows tool that needs no internet connected to it'
+description: 'A tool that normally works only on this computer connected to an address on the internet.'
+version: 1
+severity: medium
+severity_reason: 'Such tools are used to load or send data under a trusted name.'
+confidence: 60
+tags: [command-and-control]
+references:
+  - https://attack.mitre.org/techniques/T1218/
+source: network_connection
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value:
+        - 'regsvr32.exe'
+        - 'rundll32.exe'
+        - 'installutil.exe'
+        - 'regasm.exe'
+        - 'regsvcs.exe'
+        - 'msbuild.exe'
+        - 'certutil.exe'
+        - 'bitsadmin.exe'
+        - 'notepad.exe'
+        - 'calc.exe'
+    - field: network.remote_address
+      operator: exists
+    - not:
+        field: network.remote_address
+        operator: in_network
+        value:
+          - '10.0.0.0/8'
+          - '100.64.0.0/10'
+          - '127.0.0.0/8'
+          - '169.254.0.0/16'
+          - '172.16.0.0/12'
+          - '192.168.0.0/16'
+          - '224.0.0.0/3'
+          - '::/127'
+          - 'fc00::/7'
+          - 'fe80::/10'
+          - 'ff00::/8'
+evidence:
+  include: [process.name, process.path, network.remote_address, network.remote_port]
+false_positives: 'Building software that downloads packages, and checking certificates.'

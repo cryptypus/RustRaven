@@ -1,0 +1,42 @@
+schema: 1
+id: script-host-connects-out
+name: Script host connected to the internet
+description: >-
+  A Windows program that runs scripts or HTML applications connected to an address
+  outside the local network.
+version: 1
+severity: medium
+severity_reason: >-
+  These programs seldom need the internet, and scripts use them to fetch further
+  programs.
+confidence: 60
+tags: [network, script]
+references:
+  - https://attack.mitre.org/techniques/T1105/
+source: network_connection
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: [wscript.exe, cscript.exe, mshta.exe, regsvr32.exe]
+    - field: network.remote_address
+      operator: exists
+    - not:
+        field: network.remote_address
+        operator: in_network
+        value:
+          - 0.0.0.0/8
+          - 10.0.0.0/8
+          - 100.64.0.0/10
+          - 127.0.0.0/8
+          - 169.254.0.0/16
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+          - 224.0.0.0/3
+          - ::/127
+          - fc00::/7
+          - fe80::/10
+          - ff00::/8
+evidence:
+  include: [process.name, process.path, network.remote_address, network.remote_port, network.protocol]
+false_positives: Sign-in scripts and administration scripts that contact a server on the internet.

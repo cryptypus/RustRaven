@@ -1,0 +1,26 @@
+schema: 1
+id: firewall-turned-off-by-command
+name: 'Command to turn off the Windows firewall'
+description: 'A command turned the firewall off.'
+version: 1
+severity: high
+severity_reason: 'Other computers can then reach programs that were shielded before.'
+confidence: 75
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/004/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['netsh.exe', 'powershell.exe', 'pwsh.exe']
+    - field: process.command_line
+      operator: matches
+      value:
+        - '*advfirewall*state*off*'
+        - '*firewall*set*opmode*disable*'
+        - '*Set-NetFirewallProfile*-Enabled*False*'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'People looking for the cause of a network problem.'

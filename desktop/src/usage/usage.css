@@ -1,0 +1,42 @@
+/* Six hues that stay distinct for colour-blind readers next to each other in this order. */
+.usage {
+  --series-0: #338ced;
+  --series-1: #e76624;
+  --series-2: #00a888;
+  --series-3: #d28e05;
+  --series-4: #e24d8b;
+  --series-5: #0aac23;
+}
+
+:root[data-theme$="light"] .usage {
+  --series-0: #257de0;
+  --series-1: #f47230;
+  --series-2: #00b894;
+  --series-3: #f2a600;
+  --series-4: #ee7fac;
+  --series-5: #008a17;
+}
+
+.usage .slice {
+  transition:
+    stroke-dasharray 600ms cubic-bezier(0.2, 0, 0, 1),
+    stroke-dashoffset 600ms cubic-bezier(0.2, 0, 0, 1),
+    stroke-width 150ms,
+    opacity 150ms;
+}
+
+.usage .cell {
+  transition: background-color 400ms;
+}
+
+.usage .bar {
+  transition: width 600ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usage .slice,
+  .usage .cell,
+  .usage .bar {
+    transition: none;
+  }
+}

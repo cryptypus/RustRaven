@@ -1,0 +1,39 @@
+[package]
+name = "rustraven-eventlog"
+description = "Windows event log collector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+roxmltree = "0.21.3"
+rustraven-core.workspace = true
+rustraven-telemetry.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_EventLog",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+rustraven-storage.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+
+# The event log is only available through Win32.
+[lints.rust]
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+expect_used = "warn"

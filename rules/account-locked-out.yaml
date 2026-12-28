@@ -1,0 +1,23 @@
+schema: 1
+id: account-locked-out
+name: 'Account was locked after wrong passwords'
+description: 'Windows locked an account because of too many failed sign-ins. Needs the Security channel, which is off at first.'
+version: 1
+severity: medium
+severity_reason: 'Either someone forgot the password, or someone is guessing it.'
+confidence: 60
+tags: [credentials]
+references:
+  - https://attack.mitre.org/techniques/T1110/
+source: log_record
+conditions:
+  all:
+    - field: log.channel
+      operator: equals
+      value: 'Security'
+    - field: event.id
+      operator: equals
+      value: 4740
+evidence:
+  include: [data.TargetUserName, data.SubjectUserName]
+false_positives: 'A phone or program that still uses an old password.'

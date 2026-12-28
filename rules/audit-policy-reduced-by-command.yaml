@@ -1,0 +1,23 @@
+schema: 1
+id: audit-policy-reduced-by-command
+name: 'Command to record less in the Security log'
+description: 'A command turned off or cleared settings that decide what Windows records.'
+version: 1
+severity: high
+severity_reason: 'What happens afterwards may leave no trace.'
+confidence: 70
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/002/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['auditpol.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['*/clear*', '*/remove*', '*:disable*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Administrators and scripts that maintain computers do this on purpose.'

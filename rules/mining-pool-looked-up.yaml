@@ -1,0 +1,31 @@
+schema: 1
+id: mining-pool-looked-up
+name: 'Mining pool was looked up'
+description: 'A program asked for the address of a service for mining cryptocurrency.'
+version: 1
+severity: medium
+severity_reason: 'Mining costs electricity and slows the computer. It is often installed without asking.'
+confidence: 70
+tags: [impact]
+references:
+  - https://attack.mitre.org/techniques/T1496/
+source: dns_query
+conditions:
+  all:
+    - field: dns.name
+      operator: matches
+      value:
+        - '*.nanopool.org'
+        - '*.minexmr.com'
+        - '*.supportxmr.com'
+        - 'supportxmr.com'
+        - '*.moneroocean.stream'
+        - '*.2miners.com'
+        - '*.ethermine.org'
+        - '*.f2pool.com'
+        - '*.nicehash.com'
+        - '*.hashvault.pro'
+        - '*.herominers.com'
+evidence:
+  include: [dns.name, process.name, process.path]
+false_positives: 'You mine yourself, or looked at the website of a pool.'

@@ -1,0 +1,23 @@
+schema: 1
+id: port-forwarding-added
+name: 'Port forwarding was set up'
+description: 'A command made this computer pass network connections on to another one.'
+version: 1
+severity: medium
+severity_reason: 'It can open a way into a network that is not reachable otherwise.'
+confidence: 65
+tags: [command-and-control]
+references:
+  - https://attack.mitre.org/techniques/T1090/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['netsh.exe']
+    - field: process.command_line
+      operator: matches
+      value: '*portproxy*add*'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Developers who reach programs in WSL or in virtual machines.'

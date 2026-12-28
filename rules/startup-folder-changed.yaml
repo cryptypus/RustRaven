@@ -1,0 +1,23 @@
+schema: 1
+id: startup-folder-changed
+name: 'File was added to the startup folder'
+description: 'Windows opens everything in this folder at sign-in. Needs the folder to be watched.'
+version: 1
+severity: medium
+severity_reason: 'It is a simple way for a program to return after every restart.'
+confidence: 60
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+source: file_changed
+conditions:
+  all:
+    - field: file.path
+      operator: contains
+      value: '\Start Menu\Programs\Startup\'
+    - field: file.change
+      operator: in
+      value: ['created', 'renamed']
+evidence:
+  include: [file.path, file.change]
+false_positives: 'Programs that you set to start with Windows.'

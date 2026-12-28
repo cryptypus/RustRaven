@@ -1,0 +1,41 @@
+schema: 1
+id: security-service-disabled
+name: Security service was disabled
+description: >-
+  A service that protects or records this computer was set to disabled, so it will not
+  start again.
+version: 1
+severity: high
+severity_reason: >-
+  Without these services Windows blocks or records less, including what happens next on
+  this computer.
+confidence: 65
+tags: [defense-evasion, service]
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+source: service_changed
+conditions:
+  all:
+    - field: service.change
+      operator: equals
+      value: start
+    - field: service.start
+      operator: equals
+      value: disabled
+    - field: service.name
+      operator: in
+      value:
+        - EventLog
+        - mpssvc
+        - SecurityHealthService
+        - Sense
+        - Sysmon
+        - Sysmon64
+        - WdNisSvc
+        - WinDefend
+        - wscsvc
+evidence:
+  include: [service.name, service.display_name, service.start]
+false_positives: >-
+  Installing another antivirus or firewall can disable the one in Windows. Administrators
+  sometimes disable services on purpose.

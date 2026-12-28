@@ -1,0 +1,27 @@
+schema: 1
+id: program-in-unusual-folder
+name: 'Program was started from an unusual folder'
+description: 'A program ran from a folder that is not meant for programs, such as the recycle bin or fonts.'
+version: 1
+severity: medium
+severity_reason: 'Such folders are often writable and seldom looked at.'
+confidence: 60
+tags: [masquerading]
+references:
+  - https://attack.mitre.org/techniques/T1036/005/
+source: process_created
+conditions:
+  all:
+    - field: process.path
+      operator: matches
+      value:
+        - '?:\$Recycle.Bin\*'
+        - '?:\Users\Public\*'
+        - '?:\PerfLogs\*'
+        - '?:\Windows\Fonts\*'
+        - '?:\Windows\Debug\*'
+        - '?:\Windows\Tasks\*'
+        - '?:\Windows\Help\*'
+evidence:
+  include: [process.path, process.command_line, process.parent_name, process.user]
+false_positives: 'Programs that several users share in the Public folder.'

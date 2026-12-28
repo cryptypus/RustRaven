@@ -1,0 +1,41 @@
+schema: 1
+id: hidden-powershell-connects-out
+name: Hidden PowerShell connected to the internet
+description: >-
+  PowerShell started without a visible window or with script restrictions turned off, and
+  the same process then connected to an address outside the local network.
+version: 1
+severity: high
+severity_reason: >-
+  Each part is common, but together they fit a script that fetches something without the
+  user noticing.
+confidence: 65
+tags: [execution, powershell, network]
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1105/
+sequence:
+  within: 2m
+  by_process: same
+  steps:
+    - source: process_created
+      conditions:
+        all:
+          - field: process.name
+            operator: in
+            value: [powershell.exe, pwsh.exe]
+          - field: process.command_line
+            operator: matches
+            value: ['* -w* hidden*', '* -w* 1 *', '* -ep bypass*', '* -ex* bypass*']
+    - source: network_connection
+      conditions:
+        all:
+          - field: network.remote_address
+            operator: exists
+          - not:
+              field: network.remote_address
+              operator: in_network
+              value: [10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3, ::/127, 'fc00::/7', 'fe80::/10', 'ff00::/8']
+evidence:
+  include: [process.command_line, process.parent_name, network.remote_address, network.remote_port]
+false_positives: Update checks and management agents that run PowerShell in the background.

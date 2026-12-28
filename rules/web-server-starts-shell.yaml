@@ -1,0 +1,38 @@
+schema: 1
+id: web-server-starts-shell
+name: 'Web or database server started a shell'
+description: 'A server program started a shell or script host.'
+version: 1
+severity: high
+severity_reason: 'It is typical when someone found a hole in a website and now runs commands on the computer.'
+confidence: 75
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+source: process_created
+conditions:
+  all:
+    - field: process.parent_name
+      operator: in
+      value:
+        - 'w3wp.exe'
+        - 'httpd.exe'
+        - 'nginx.exe'
+        - 'php-cgi.exe'
+        - 'tomcat8.exe'
+        - 'tomcat9.exe'
+        - 'tomcat10.exe'
+        - 'sqlservr.exe'
+    - field: process.name
+      operator: in
+      value:
+        - 'cmd.exe'
+        - 'powershell.exe'
+        - 'pwsh.exe'
+        - 'wscript.exe'
+        - 'cscript.exe'
+        - 'mshta.exe'
+        - 'rundll32.exe'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Websites and database jobs that were built to run commands, and local development.'

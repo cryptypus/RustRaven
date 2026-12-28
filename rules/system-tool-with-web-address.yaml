@@ -1,0 +1,30 @@
+schema: 1
+id: system-tool-with-web-address
+name: Windows tool started with a web address
+description: >-
+  A tool that comes with Windows was started with a web address in its command line.
+  These tools can download or run content from there.
+version: 1
+severity: medium
+severity_reason: >-
+  The tools are trusted and always present, which makes them a way around rules that block
+  unknown programs.
+confidence: 65
+tags: [execution, download]
+references:
+  - https://attack.mitre.org/techniques/T1218/
+  - https://attack.mitre.org/techniques/T1105/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: [bitsadmin.exe, certutil.exe, installutil.exe, mshta.exe, msiexec.exe, regsvr32.exe, rundll32.exe]
+    - field: process.command_line
+      operator: contains
+      value: ['http://', 'https://', 'ftp://']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: >-
+  Administrators checking certificates with certutil, and installers that msiexec loads
+  from a company server.

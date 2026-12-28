@@ -1,0 +1,26 @@
+schema: 1
+id: process-memory-dumped
+name: 'Memory of a process was written to a file with Windows tools'
+description: 'rundll32 called the function that saves the memory of a process.'
+version: 1
+severity: high
+severity_reason: 'Applied to the sign-in process, it yields passwords. Ordinary programs use other ways.'
+confidence: 85
+tags: [credentials]
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['rundll32.exe']
+    - field: process.command_line
+      operator: contains
+      value: 'comsvcs'
+    - field: process.command_line
+      operator: matches
+      value: ['*minidump*', '*comsvcs*#24*', '*comsvcs*#+24*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Support staff who collect a crash dump.'

@@ -1,0 +1,32 @@
+schema: 1
+id: scheduled-task-in-user-folder
+name: 'Scheduled task runs something from a user-writable folder'
+description: 'A command created a scheduled task for a file in a user profile or temporary folder.'
+version: 1
+severity: medium
+severity_reason: 'Tasks run again by themselves, and ordinary programs can replace files in these folders.'
+confidence: 60
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['schtasks.exe']
+    - field: process.command_line
+      operator: matches
+      value: '*/create*'
+    - field: process.command_line
+      operator: contains
+      value:
+        - '\AppData\'
+        - '\Temp\'
+        - '\Users\Public\'
+        - '%TEMP%'
+        - '%APPDATA%'
+        - '\Downloads\'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Programs that install and update themselves for one user.'

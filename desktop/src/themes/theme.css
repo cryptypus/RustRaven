@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #111315;
+  --sidebar: #181b1f;
+  --panel: #1b1f24;
+  --editor: #14171a;
+  --border: #2a3037;
+  --control-border: #69737f;
+  --text-primary: #e6e9ed;
+  --text-secondary: #929ba6;
+  --accent: #00d66b;
+  --on-accent: #06140c;
+  --selection: rgba(0, 214, 107, 0.18);
+  --critical: #ef4444;
+  --high: #f97316;
+  --medium: #eab308;
+  --low: #3b82f6;
+  --hover: rgba(255, 255, 255, 0.05);
+  --active: rgba(255, 255, 255, 0.09);
+  --overlay: var(--sidebar);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #e9ecee;
+  --sidebar: #f1f3f4;
+  --panel: #f6f7f8;
+  --editor: #fcfdfd;
+  --border: #d3d9dd;
+  --control-border: #7d8790;
+  --text-primary: #1a1f24;
+  --text-secondary: #56606a;
+  --accent: #007a3e;
+  --on-accent: #ffffff;
+  --selection: rgba(0, 122, 62, 0.16);
+  --critical: #c42020;
+  --high: #b34700;
+  --medium: #806000;
+  --low: #1d5fd0;
+  --hover: rgba(20, 35, 45, 0.05);
+  --active: rgba(20, 35, 45, 0.1);
+  --overlay: #ffffff;
+  --shadow: 0 8px 24px rgba(20, 35, 45, 0.16);
+}
+
+:root[data-theme="high-contrast-dark"] {
+  --background: #000000;
+  --sidebar: #000000;
+  --panel: #000000;
+  --editor: #000000;
+  --border: #ffffff;
+  --control-border: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --accent: #3dff9a;
+  --on-accent: #000000;
+  --selection: rgba(61, 255, 154, 0.35);
+  --critical: #ff8080;
+  --high: #ffa861;
+  --medium: #ffe04d;
+  --low: #8ab8ff;
+  --hover: #262626;
+  --active: #404040;
+  --overlay: #000000;
+  --shadow: none;
+}
+
+:root[data-theme="high-contrast-light"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --sidebar: #ffffff;
+  --panel: #ffffff;
+  --editor: #ffffff;
+  --border: #000000;
+  --control-border: #000000;
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --accent: #005a2d;
+  --on-accent: #ffffff;
+  --selection: rgba(0, 90, 45, 0.25);
+  --critical: #9c0000;
+  --high: #7a3000;
+  --medium: #574100;
+  --low: #003da6;
+  --hover: #e6e6e6;
+  --active: #cccccc;
+  --overlay: #ffffff;
+  --shadow: none;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
+  --color-panel: var(--panel);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-overlay: var(--overlay);
+  --color-editor: var(--editor);
+  --color-border: var(--border);
+  --color-control: var(--control-border);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-critical: var(--critical);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --color-low: var(--low);
+  --font-sans: "Atkinson Hyperlegible Next Variable", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Code", monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    /* Unlike hidden, clip also stops scripts and focus from scrolling the window. */
+    overflow: clip;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+    user-select: none;
+    cursor: default;
+  }
+
+  ::selection {
+    background: var(--selection);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  button {
+    cursor: default;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .button,
+  .field {
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-primary);
+  }
+
+  .button {
+    padding-inline: 12px;
+  }
+
+  .button-primary {
+    border-color: var(--control-border);
+    background: var(--active);
+    font-weight: 600;
+  }
+
+  .field {
+    padding-inline: 8px;
+    user-select: text;
+  }
+
+  .field::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+
+  /* The dropdown list is drawn by Windows and needs an opaque background. */
+  select.field {
+    padding-inline: 4px;
+    background: var(--editor);
+  }
+
+  .button:not(.button-primary):hover:not(:disabled),
+  .field:hover:not(:disabled, :focus) {
+    border-color: var(--control-border);
+  }
+
+  :is(.button, .field):disabled {
+    opacity: 0.55;
+  }
+
+  :root[data-theme^="high-contrast"] :is(.button, .field):disabled {
+    border-style: dashed;
+    opacity: 1;
+  }
+
+  /* All text has the same colour here, so state and areas need lines. */
+  :root[data-theme^="high-contrast"] [role="tab"][aria-selected="true"] {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+
+  :root[data-theme^="high-contrast"] [data-region="sidebar"] {
+    border-inline: 1px solid var(--border);
+  }
+
+  /* Text in the code view that a rule changed. */
+  .changed-text {
+    background: var(--selection);
+    outline: 1px solid var(--accent);
+  }
+
+  .icon-button {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    place-items: center;
+    border-radius: 3px;
+    color: var(--text-secondary);
+  }
+
+  .icon-button:hover {
+    background: var(--hover);
+    color: var(--text-primary);
+  }
+
+  .data {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .overlay {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--overlay);
+    box-shadow: var(--shadow);
+  }
+}

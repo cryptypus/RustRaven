@@ -1,0 +1,76 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/rustraven-core",
+    "crates/rustraven-platform",
+    "crates/rustraven-files",
+    "crates/rustraven-process",
+    "crates/rustraven-storage",
+    "crates/rustraven-ipc",
+    "crates/rustraven-runtime",
+    "crates/rustraven-telemetry",
+    "crates/rustraven-eventlog",
+    "crates/rustraven-etw",
+    "crates/rustraven-registry",
+    "crates/rustraven-services",
+    "crates/rustraven-detection",
+    "crates/rustraven-correlation",
+    "crates/rustraven-forensics",
+    "crates/rustraven-intelligence",
+    "crates/rustraven-traffic",
+    "crates/rustraven-cli",
+    "desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+[workspace.dependencies]
+rustraven-core = { path = "crates/rustraven-core" }
+rustraven-platform = { path = "crates/rustraven-platform" }
+rustraven-files = { path = "crates/rustraven-files" }
+rustraven-process = { path = "crates/rustraven-process" }
+rustraven-storage = { path = "crates/rustraven-storage" }
+rustraven-ipc = { path = "crates/rustraven-ipc" }
+rustraven-runtime = { path = "crates/rustraven-runtime" }
+rustraven-telemetry = { path = "crates/rustraven-telemetry" }
+rustraven-eventlog = { path = "crates/rustraven-eventlog" }
+rustraven-etw = { path = "crates/rustraven-etw" }
+rustraven-registry = { path = "crates/rustraven-registry" }
+rustraven-services = { path = "crates/rustraven-services" }
+rustraven-detection = { path = "crates/rustraven-detection" }
+rustraven-correlation = { path = "crates/rustraven-correlation" }
+rustraven-forensics = { path = "crates/rustraven-forensics" }
+rustraven-intelligence = { path = "crates/rustraven-intelligence" }
+rustraven-traffic = { path = "crates/rustraven-traffic" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+toml = "1"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+# The one serde attribute ts-rs cannot read has an explicit `#[ts(type)]` beside it.
+ts-rs = { version = "12", features = ["no-serde-warnings"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+todo = "deny"
+dbg_macro = "deny"
+
+# Dependencies are optimised even in dev builds: SQLite is slow without it.
+[profile.dev.package."*"]
+opt-level = 1

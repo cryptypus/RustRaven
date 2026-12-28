@@ -1,0 +1,20 @@
+[package]
+name = "rustraven-registry"
+description = "Registry snapshots and change collector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+rustraven-core.workspace = true
+rustraven-platform.workspace = true
+rustraven-telemetry.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+thiserror.workspace = true
+ts-rs.workspace = true
+
+[lints]
+workspace = true

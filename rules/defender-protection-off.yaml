@@ -1,0 +1,23 @@
+schema: 1
+id: defender-protection-off
+name: 'Microsoft Defender protection was turned off'
+description: 'Real-time protection or the whole antivirus was turned off. Needs the Windows Defender channel, which is off at first.'
+version: 1
+severity: high
+severity_reason: 'Harmful files are no longer stopped when they arrive.'
+confidence: 75
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+source: log_record
+conditions:
+  all:
+    - field: log.channel
+      operator: equals
+      value: 'Microsoft-Windows-Windows Defender/Operational'
+    - field: event.id
+      operator: in
+      value: [5001, 5010, 5012]
+evidence:
+  include: [event.summary, log.channel]
+false_positives: 'Installing another antivirus.'

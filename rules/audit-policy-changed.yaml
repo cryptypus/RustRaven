@@ -1,0 +1,23 @@
+schema: 1
+id: audit-policy-changed
+name: 'Settings for recording events were changed'
+description: 'Windows recorded that its audit policy was changed. Needs the Security channel, which is off at first.'
+version: 1
+severity: medium
+severity_reason: 'Less may be recorded from then on.'
+confidence: 50
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/002/
+source: log_record
+conditions:
+  all:
+    - field: log.channel
+      operator: equals
+      value: 'Security'
+    - field: event.id
+      operator: equals
+      value: 4719
+evidence:
+  include: [data.SubjectUserName, data.SubcategoryGuid, data.AuditPolicyChanges]
+false_positives: 'Company policies that are applied at sign-in.'

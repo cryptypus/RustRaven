@@ -1,0 +1,23 @@
+schema: 1
+id: powershell-old-version
+name: 'PowerShell was started as version 2'
+description: 'PowerShell was told to behave like its version 2.'
+version: 1
+severity: medium
+severity_reason: 'That version records nothing and is not checked by the antivirus.'
+confidence: 70
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/010/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['powershell.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['*-version 2*', '*-v 2 *', '*-ver 2 *']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Very old scripts.'

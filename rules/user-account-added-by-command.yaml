@@ -1,0 +1,26 @@
+schema: 1
+id: user-account-added-by-command
+name: 'User account was created by a command'
+description: 'The net command created a user account on this computer or in the domain.'
+version: 1
+severity: medium
+severity_reason: 'An additional account is a way to return later.'
+confidence: 60
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['net.exe', 'net1.exe']
+    - field: process.command_line
+      operator: matches
+      value: '* user *'
+    - field: process.command_line
+      operator: matches
+      value: '* /add*'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Administrators and scripts that maintain computers do this on purpose.'

@@ -1,0 +1,21 @@
+schema: 1
+id: burst-of-process-starts
+name: One program started very many processes
+description: >-
+  A program started at least 60 processes within 10 seconds. The rule does not know how
+  long they ran.
+version: 1
+severity: info
+severity_reason: >-
+  Usually this is a build or a script. It is worth knowing when nobody was running one,
+  or when the computer became slow.
+confidence: 30
+tags: [execution, volume]
+source: process_created
+count:
+  at_least: 60
+  within: 10s
+  group_by: process.parent_pid
+evidence:
+  include: [process.parent_name, process.parent_path, process.name]
+false_positives: Compilers, test runners, package managers and scripts that call a program for each file.

@@ -1,0 +1,23 @@
+schema: 1
+id: service-starts-shell
+name: 'Service was a shell command'
+description: 'The service manager directly started a shell, so a service consists of a command.'
+version: 1
+severity: medium
+severity_reason: 'Real services are programs. Attack tools create short-lived services like this.'
+confidence: 65
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+source: process_created
+conditions:
+  all:
+    - field: process.parent_name
+      operator: in
+      value: ['services.exe']
+    - field: process.name
+      operator: in
+      value: ['cmd.exe', 'powershell.exe', 'pwsh.exe', 'mshta.exe']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Home-made services, and some hardware tools.'

@@ -1,0 +1,35 @@
+schema: 1
+id: security-service-stopped-by-command
+name: 'Command to stop a security service'
+description: 'A command stops or deletes a service that protects or records this computer.'
+version: 1
+severity: high
+severity_reason: 'Windows blocks or records less from then on.'
+confidence: 75
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['sc.exe', 'net.exe', 'net1.exe', 'taskkill.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['* stop *', '* delete *', '* config *disabled*', '*/im*']
+    - field: process.command_line
+      operator: contains
+      value:
+        - 'WinDefend'
+        - 'WdNisSvc'
+        - 'MsMpEng'
+        - 'mpssvc'
+        - 'EventLog'
+        - 'wscsvc'
+        - 'SecurityHealthService'
+        - 'Sysmon'
+        - 'Sense'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Changing to another antivirus.'

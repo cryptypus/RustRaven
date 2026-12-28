@@ -1,0 +1,30 @@
+schema: 1
+id: remote-control-program-started
+name: 'Remote control program was started'
+description: 'A program for controlling this computer from elsewhere was started.'
+version: 1
+severity: low
+severity_reason: 'They are common and useful. It matters if nobody here installed it, as after a call from a supposed support team.'
+confidence: 45
+tags: [command-and-control]
+references:
+  - https://attack.mitre.org/techniques/T1219/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value:
+        - 'anydesk.exe'
+        - 'teamviewer.exe'
+        - 'rustdesk.exe'
+        - 'supremo.exe'
+        - 'ultraviewer_desktop.exe'
+        - 'screenconnect.clientservice.exe'
+        - 'aeroadmin.exe'
+        - 'ammyy.exe'
+        - 'remoteutilities.exe'
+        - 'atera_agent.exe'
+evidence:
+  include: [process.path, process.command_line, process.parent_name, process.user]
+false_positives: 'You or your support team use it.'

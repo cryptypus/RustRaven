@@ -1,0 +1,23 @@
+schema: 1
+id: boot-recovery-disabled
+name: 'Automatic repair of Windows was turned off'
+description: 'A command changed the start settings so that Windows no longer repairs itself.'
+version: 1
+severity: high
+severity_reason: 'It keeps a damaged computer from recovering, which ransomware wants.'
+confidence: 80
+tags: [impact]
+references:
+  - https://attack.mitre.org/techniques/T1490/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['bcdedit.exe']
+    - field: process.command_line
+      operator: matches
+      value: ['*recoveryenabled*no*', '*bootstatuspolicy*ignoreallfailures*']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Kiosks and test computers that must never stop at a repair screen.'

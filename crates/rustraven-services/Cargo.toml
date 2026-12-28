@@ -1,0 +1,16 @@
+[package]
+name = "rustraven-services"
+description = "Windows service inventory and change collector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+rustraven-core.workspace = true
+rustraven-platform.workspace = true
+rustraven-telemetry.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

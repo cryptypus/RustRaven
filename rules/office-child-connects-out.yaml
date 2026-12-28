@@ -1,0 +1,40 @@
+schema: 1
+id: office-child-connects-out
+name: Program started by Office connected to the internet
+description: >-
+  A Word, Excel, PowerPoint or Outlook that was opened within the last hour started a
+  shell, script host or system tool, which connected to an address outside the local
+  network.
+version: 1
+severity: high
+severity_reason: >-
+  It suggests that a document started something that fetches or sends data. Office
+  applications connect by themselves and need no such helper.
+confidence: 75
+tags: [execution, office, network]
+references:
+  - https://attack.mitre.org/techniques/T1566/001/
+sequence:
+  within: 1h
+  by_process: child
+  steps:
+    - source: process_created
+      conditions:
+        field: process.name
+        operator: in
+        value: [winword.exe, excel.exe, powerpnt.exe, outlook.exe]
+    - source: network_connection
+      conditions:
+        all:
+          - field: process.name
+            operator: in
+            value: [cmd.exe, powershell.exe, pwsh.exe, wscript.exe, cscript.exe, mshta.exe, rundll32.exe, regsvr32.exe, certutil.exe, bitsadmin.exe]
+          - field: network.remote_address
+            operator: exists
+          - not:
+              field: network.remote_address
+              operator: in_network
+              value: [10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3, ::/127, 'fc00::/7', 'fe80::/10', 'ff00::/8']
+evidence:
+  include: [process.name, process.path, process.command_line, network.remote_address, network.remote_port]
+false_positives: Office add-ins that use scripts to contact a company service.

@@ -1,0 +1,23 @@
+schema: 1
+id: administrator-added-by-command
+name: 'Member was added to a group of administrators by a command'
+description: 'The net command added an account to a group with administrator in its name.'
+version: 1
+severity: high
+severity_reason: 'The account can then change everything on the computer.'
+confidence: 70
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1098/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['net.exe', 'net1.exe']
+    - field: process.command_line
+      operator: matches
+      value: '*group*admin* /add*'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Administrators and scripts that maintain computers do this on purpose.'

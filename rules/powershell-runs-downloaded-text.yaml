@@ -1,0 +1,33 @@
+schema: 1
+id: powershell-runs-downloaded-text
+name: 'PowerShell ran text from the internet'
+description: 'PowerShell downloaded text and ran it at once, without saving it to a file.'
+version: 1
+severity: high
+severity_reason: 'What ran cannot be examined afterwards, and it may change with every download.'
+confidence: 65
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['powershell.exe', 'pwsh.exe']
+    - field: process.command_line
+      operator: contains
+      value:
+        - 'DownloadString'
+        - 'DownloadFile'
+        - 'DownloadData'
+        - 'Net.WebClient'
+        - 'Start-BitsTransfer'
+        - 'Invoke-WebRequest'
+        - 'Invoke-RestMethod'
+    - field: process.command_line
+      operator: contains
+      value: ['iex ', 'iex(', '| iex', '|iex', 'Invoke-Expression']
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Installers of developer tools, such as Scoop and Chocolatey, tell people to do exactly this.'

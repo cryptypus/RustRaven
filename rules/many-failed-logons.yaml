@@ -1,0 +1,31 @@
+schema: 1
+id: many-failed-logons
+name: Many failed sign-ins for one account
+description: Windows recorded at least 10 failed sign-ins for the same account within 5 minutes.
+version: 1
+severity: medium
+severity_reason: >-
+  This is what guessing a password looks like. It says nothing about whether a guess was
+  right; look for a successful sign-in afterwards.
+confidence: 60
+tags: [credentials, logon]
+references:
+  - https://attack.mitre.org/techniques/T1110/
+source: log_record
+conditions:
+  all:
+    - field: log.channel
+      operator: equals
+      value: Security
+    - field: event.id
+      operator: equals
+      value: 4625
+count:
+  at_least: 10
+  within: 5m
+  group_by: data.TargetUserName
+evidence:
+  include: [data.TargetUserName, data.TargetDomainName, data.IpAddress, data.WorkstationName, data.LogonType, data.SubStatus]
+false_positives: >-
+  A saved password that is out of date, in a mapped drive, a scheduled task or a phone,
+  tries again and again.

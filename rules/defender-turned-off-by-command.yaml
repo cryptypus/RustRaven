@@ -1,0 +1,23 @@
+schema: 1
+id: defender-turned-off-by-command
+name: 'Command to turn off Microsoft Defender'
+description: 'PowerShell turned off a part of the antivirus.'
+version: 1
+severity: high
+severity_reason: 'The computer is less protected, and there is seldom a good reason to do this by command.'
+confidence: 75
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+source: process_created
+conditions:
+  all:
+    - field: process.name
+      operator: in
+      value: ['powershell.exe', 'pwsh.exe']
+    - field: process.command_line
+      operator: matches
+      value: '*Set-MpPreference*-Disable*'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Administrators who replace the antivirus. The same command with $false turns protection on.'

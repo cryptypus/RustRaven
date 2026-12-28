@@ -1,0 +1,30 @@
+schema: 1
+id: wmi-starts-shell
+name: 'Windows Management started a shell'
+description: 'The provider of Windows Management Instrumentation started a shell or script host.'
+version: 1
+severity: medium
+severity_reason: 'This is how commands from other computers and hidden autostarts appear.'
+confidence: 60
+tags: [execution]
+references:
+  - https://attack.mitre.org/techniques/T1047/
+source: process_created
+conditions:
+  all:
+    - field: process.parent_name
+      operator: in
+      value: ['wmiprvse.exe']
+    - field: process.name
+      operator: in
+      value:
+        - 'cmd.exe'
+        - 'powershell.exe'
+        - 'pwsh.exe'
+        - 'wscript.exe'
+        - 'cscript.exe'
+        - 'mshta.exe'
+        - 'rundll32.exe'
+evidence:
+  include: [process.command_line, process.parent_name, process.user]
+false_positives: 'Management software and inventory tools.'

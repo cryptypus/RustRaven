@@ -1,0 +1,23 @@
+schema: 1
+id: user-account-created
+name: 'User account was created'
+description: 'Windows recorded a new user account. Needs the Security channel, which is off at first.'
+version: 1
+severity: medium
+severity_reason: 'An account that nobody here created is a way to return.'
+confidence: 65
+tags: [persistence]
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+source: log_record
+conditions:
+  all:
+    - field: log.channel
+      operator: equals
+      value: 'Security'
+    - field: event.id
+      operator: equals
+      value: 4720
+evidence:
+  include: [data.TargetUserName, data.SubjectUserName]
+false_positives: 'Adding a family member or colleague, and programs that create an account for their service.'

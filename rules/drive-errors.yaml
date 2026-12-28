@@ -1,0 +1,21 @@
+schema: 1
+id: drive-errors
+name: 'Drive reports errors'
+description: 'Windows recorded a bad block, a failed controller or an expected failure of a drive.'
+version: 1
+severity: high
+severity_reason: 'Data may be lost soon. This is about the health of the computer, not an attack.'
+confidence: 75
+tags: [health]
+source: log_record
+conditions:
+  all:
+    - field: event.provider
+      operator: in
+      value: ['disk', 'Disk']
+    - field: event.id
+      operator: in
+      value: [7, 11, 51, 52]
+evidence:
+  include: [event.summary, log.channel]
+false_positives: 'A USB drive that was unplugged while in use, or a bad cable.'

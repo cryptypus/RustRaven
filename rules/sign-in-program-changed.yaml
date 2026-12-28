@@ -1,0 +1,30 @@
+schema: 1
+id: sign-in-program-changed
+name: Programs that Windows runs at every sign-in were changed
+description: >-
+  The Shell or Userinit value of Winlogon was changed. They name the desktop and the
+  program that prepares a user's session.
+version: 1
+severity: high
+severity_reason: >-
+  These values almost never change on a normal computer, and whatever they name runs for
+  every user who signs in.
+confidence: 75
+tags: [persistence, registry]
+references:
+  - https://attack.mitre.org/techniques/T1547/004/
+source: registry_changed
+conditions:
+  all:
+    - field: registry.key
+      operator: ends_with
+      value: '\Microsoft\Windows NT\CurrentVersion\Winlogon'
+    - field: registry.value
+      operator: in
+      value: [Shell, Userinit]
+    - field: registry.change
+      operator: in
+      value: [created, modified]
+evidence:
+  include: [registry.key, registry.value, registry.old, registry.new, process.name]
+false_positives: Kiosk computers and software that replaces the Windows desktop.

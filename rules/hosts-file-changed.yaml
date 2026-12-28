@@ -1,0 +1,23 @@
+schema: 1
+id: hosts-file-changed
+name: 'List of fixed internet addresses was changed'
+description: 'The hosts file decides where names lead before the internet is asked. Needs its folder to be watched.'
+version: 1
+severity: medium
+severity_reason: 'A changed entry can lead a known name to a false website or block updates.'
+confidence: 60
+tags: [defense-evasion]
+references:
+  - https://attack.mitre.org/techniques/T1565/001/
+source: file_changed
+conditions:
+  all:
+    - field: file.path
+      operator: ends_with
+      value: '\drivers\etc\hosts'
+    - field: file.change
+      operator: in
+      value: ['created', 'modified', 'renamed']
+evidence:
+  include: [file.path, file.change]
+false_positives: 'Ad blockers, developers, and programs such as Docker.'

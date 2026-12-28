@@ -1,0 +1,41 @@
+[package]
+name = "rustraven-runtime"
+description = "Application lifecycle and request handling shared by the desktop app, CLI and service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+rustraven-core.workspace = true
+rustraven-correlation.workspace = true
+rustraven-detection.workspace = true
+rustraven-etw.workspace = true
+rustraven-eventlog.workspace = true
+rustraven-files.workspace = true
+rustraven-forensics.workspace = true
+rustraven-intelligence.workspace = true
+rustraven-ipc.workspace = true
+rustraven-platform.workspace = true
+rustraven-process.workspace = true
+rustraven-registry.workspace = true
+rustraven-services.workspace = true
+rustraven-storage.workspace = true
+rustraven-telemetry.workspace = true
+rustraven-traffic.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+thiserror.workspace = true
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
