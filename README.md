@@ -14,6 +14,7 @@
 ![Version](https://img.shields.io/badge/VERSION-0.1.0-00d66b?style=for-the-badge&labelColor=2b313a)
 ![Platform](https://img.shields.io/badge/PLATFORM-WINDOWS%20X64-2563eb?style=for-the-badge&labelColor=2b313a)
 ![Data](https://img.shields.io/badge/DATA-STAYS%20LOCAL-64748b?style=for-the-badge&labelColor=2b313a)
+[![License](https://img.shields.io/badge/LICENSE-MIT-64748b?style=for-the-badge&labelColor=2b313a)](LICENSE)
 
 ![Rust](https://img.shields.io/badge/Rust-2024-b7410e?style=flat-square&logo=rust&logoColor=white&labelColor=1c2026)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8D8?style=flat-square&logo=tauri&logoColor=24C8D8&labelColor=1c2026)
@@ -117,3 +118,7 @@ No account, no telemetry, no crash reports. Everything is stored in `%LOCALAPPDA
 ## Docs
 
 [Guide](docs/GUIDE.md) · [Traffic](docs/TRAFFIC.md) · [Detection rules](docs/RULES.md) · [Extensions](docs/EXTENSIONS.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [IPC](docs/IPC.md) · [Release](docs/RELEASE.md)
+
+## License
+
+[MIT](LICENSE)
