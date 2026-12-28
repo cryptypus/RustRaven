@@ -22,9 +22,18 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white&labelColor=1c2026)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white&labelColor=1c2026)
 
-[Screenshots](#screenshots) • [Features](#features) • [Build](#build) • [Privacy](#privacy) • [Docs](#docs)
+[Install](#install) • [Screenshots](#screenshots) • [Features](#features) • [Build](#build-from-source) • [Privacy](#privacy) • [Docs](#docs)
 
 </div>
+
+---
+
+## Install
+
+1. Download `RustRaven_x64-setup.exe` from [Releases](https://github.com/cryptypus/RustRaven/releases).
+2. Run it.
+
+No administrator rights needed. The installer is not signed yet, so Windows may show a warning.
 
 ---
 
@@ -82,7 +91,7 @@ RustRaven watches and never interferes. Only the HTTP inspector can change traff
 
 ---
 
-## Build
+## Build from source
 
 Needs Windows 10 or 11 (x64), Rust 1.94+ (MSVC), Node 24, `pnpm` and WebView2. Tested on Windows 11.
 
@@ -93,7 +102,7 @@ pnpm install
 pnpm tauri build
 ```
 
-The installer is written to `target\release\bundle\nsis`. It is not signed, so Windows shows a warning.
+The installer is written to `target\release\bundle\nsis`.
 
 <details>
 <summary><strong>Development and command line</strong></summary>
