@@ -72,7 +72,7 @@
 | --- | --- |
 | **System** | Processes with history, files, signatures, connections, services, drivers and usage charts |
 | **Events** | Program starts, Windows event logs, DNS, network, registry, service and folder changes |
-| **Detection** | 16 built-in rules, your own in YAML, and lists of bad addresses, domains and hashes |
+| **Detection** | More than 60 built-in rules, your own in YAML, and lists of bad addresses, domains and hashes |
 | **HTTP inspector** | Fiddler-style capture with breakpoints, composer, rules and optional HTTPS decryption |
 | **Packet capture** | Windows' own capture driver, protocol details, Wireshark-compatible files |
 | **Investigations** | Evidence with checksums, relationship map and exportable reports |
