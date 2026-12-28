@@ -22,7 +22,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white&labelColor=1c2026)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white&labelColor=1c2026)
 
-[Install](#install) • [Screenshots](#screenshots) • [Features](#features) • [Build](#build-from-source) • [Privacy](#privacy) • [Docs](#docs)
+[Install](#install) • [Screenshots](#screenshots) • [Features](#features) • [How it works](#how-it-works) • [Build](#build-from-source) • [Privacy](#privacy) • [Docs](#docs)
 
 </div>
 
@@ -30,10 +30,26 @@
 
 ## Install
 
-1. Download `RustRaven_x64-setup.exe` from [Releases](https://github.com/cryptypus/RustRaven/releases).
-2. Run it.
+Download from [Releases](https://github.com/cryptypus/RustRaven/releases/latest) and run. No administrator rights needed.
 
-No administrator rights needed. The installer is not signed yet, so Windows may show a warning.
+| File | Use |
+| --- | --- |
+| `RustRaven_x64-setup.exe` | Installer, for your account only |
+| `RustRaven_x64-portable.exe` | Runs without installing. Needs WebView2, which Windows 11 includes |
+| `SHA256SUMS.txt` | Checksums of both files |
+
+<details>
+<summary><strong>Verify the download</strong></summary>
+
+```powershell
+Get-FileHash .\RustRaven_x64-setup.exe -Algorithm SHA256
+```
+
+The result must match the line in `SHA256SUMS.txt`.
+
+</details>
+
+The files are not signed yet, so Windows may show a warning.
 
 ---
 
@@ -72,8 +88,6 @@ No administrator rights needed. The installer is not signed yet, so Windows may 
 </p>
 <p align="center"><strong>Overview</strong>: hardware and live usage</p>
 
-<sub>Computer name, user name and network addresses are masked.</sub>
-
 ---
 
 ## Features
@@ -88,6 +102,40 @@ No administrator rights needed. The installer is not signed yet, so Windows may 
 | **Investigations** | Evidence with checksums, relationship map and exportable reports |
 
 RustRaven watches and never interferes. Only the HTTP inspector can change traffic, and only by your rules. The Security log, exact tracing and packet capture need administrator rights.
+
+---
+
+## How it works
+
+From something happening on the PC to a report:
+
+```mermaid
+flowchart LR
+    W["Windows<br/>event logs, tracing, processes,<br/>network, services, registry, files"] --> C[Collectors]
+    C --> D[("Local database")]
+    D --> R["Detection rules<br/>and bad-address lists"]
+    R --> A[Alerts]
+    A --> I[Investigation]
+    D --> I
+    I --> E["Report with checksums"]
+```
+
+A request in the HTTP inspector:
+
+```mermaid
+flowchart LR
+    P[Program] --> Q{Request rules}
+    Q -- block or answer --> P
+    Q -- hold --> U[You decide]
+    U --> S[Server]
+    Q -- pass or change --> S
+    S --> T{Response rules}
+    T -- pass, change or hold --> P
+    Q -.-> L[("Recorded session")]
+    T -.-> L
+```
+
+HTTPS stays unread unless you turn on decryption. Server certificates are always checked.
 
 ---
 
@@ -126,7 +174,7 @@ No account, no telemetry, no crash reports. Everything is stored in `%LOCALAPPDA
 
 ## Docs
 
-[Guide](docs/GUIDE.md) · [Traffic](docs/TRAFFIC.md) · [Detection rules](docs/RULES.md) · [Extensions](docs/EXTENSIONS.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [IPC](docs/IPC.md) · [Release](docs/RELEASE.md)
+[Guide](docs/GUIDE.md) · [Traffic](docs/TRAFFIC.md) · [Detection rules](docs/RULES.md) · [Extensions](docs/EXTENSIONS.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [IPC](docs/IPC.md) · [Release](docs/RELEASE.md) · [Changelog](CHANGELOG.md)
 
 ## License
 

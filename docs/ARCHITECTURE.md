@@ -4,19 +4,23 @@ RustRaven is a local-first Windows monitoring, detection and investigation workb
 
 ## Layers
 
-```text
-desktop (React)                       rustraven-cli
-      │ Tauri command                       │ direct call
-      └──────────────────┬──────────────────┘
-          rustraven-ipc       Request / Response / IpcError
-          rustraven-runtime   lifecycle, pipeline, request handling, logging
-   ┌─────────────────────┼────────────────────────────┐
- sources               analysis                    storage
- eventlog, etw,        detection, correlation,     rustraven-storage
- process, files,       forensics, intelligence
- registry, services
-   └── rustraven-telemetry (supervises sources), rustraven-platform (Win32)
-                   rustraven-core   domain types, configuration
+```mermaid
+flowchart TD
+    UI["Desktop app<br/>React, Tauri"] --> IPC["ipc<br/>requests and responses"]
+    CLI["Command line"] --> IPC
+    IPC --> RT["runtime<br/>lifecycle, pipeline, request handling"]
+    RT --> SRC["Sources<br/>eventlog, etw, process,<br/>files, registry, services"]
+    RT --> AN["Analysis<br/>detection, correlation,<br/>forensics, intelligence"]
+    RT --> TR["traffic<br/>HTTP proxy, packet capture"]
+    RT --> ST[("storage<br/>SQLite")]
+    SRC --> TM["telemetry<br/>supervises sources"]
+    SRC --> PF["platform<br/>Win32"]
+    TR --> PF
+    TR --> ST
+    TM --> ST
+    ST --> CO["core<br/>types and settings"]
+    AN --> CO
+    PF --> CO
 ```
 
 Dependencies only point downwards. The desktop crate contains no business logic: it forwards a `Request` to the runtime and returns the `Response`.
