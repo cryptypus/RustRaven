@@ -7,11 +7,14 @@ import type { Highlight } from "../ipc/bindings/Highlight";
 import type { HttpAction } from "../ipc/bindings/HttpAction";
 import type { HttpHeader } from "../ipc/bindings/HttpHeader";
 import type { HttpRule } from "../ipc/bindings/HttpRule";
+import type { HttpSessionInfo } from "../ipc/bindings/HttpSessionInfo";
 import { request, toBackendError } from "../ipc/client";
+import { confirmDeletion } from "../stores/deletion";
 import { useEditors } from "../stores/editors";
 import { confirmDone, notify } from "../stores/notifications";
 import { useOverlay } from "../stores/overlay";
 import { createPolled } from "../stores/polled";
+import { formatTimestamp } from "../utils/format";
 
 const LIVE_MS = 700;
 
@@ -135,15 +138,14 @@ export function deleteRequests(session: number, ids: number[]) {
   });
 }
 
-export function deleteSessions(sessions: number[]) {
-  const one = sessions.length === 1;
-  useOverlay.getState().show({
-    kind: "confirm",
-    title: one ? "Delete this session?" : `Delete ${sessions.length} sessions?`,
-    message: "All their requests, responses and bodies are deleted. Exported files are not.",
-    action: "Delete",
-    confirm: async () => {
-      for (const session of sessions) await request("http.delete", { session });
+export function deleteSessions(items: HttpSessionInfo[]) {
+  confirmDeletion({
+    items,
+    names: ["session", "sessions"],
+    message: "All requests, responses and bodies in it are deleted. Exported files are not.",
+    nameOf: ({ started_at }) => formatTimestamp(started_at),
+    remove: ({ id }) => request("http.delete", { session: id }),
+    done: async () => {
       useHttp.setState({ session: undefined, selected: undefined, marked: NO_MARKS });
       await httpSessions.refresh();
     },

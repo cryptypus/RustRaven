@@ -1,5 +1,23 @@
-import { ArrowDown, ArrowUp, Copy, type LucideIcon, Plus, Trash2, X } from "lucide-react";
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  type LucideIcon,
+  Plus,
+  Power,
+  PowerOff,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  type KeyboardEvent,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import { Pick } from "../components/DataTable";
 import { Hint } from "../components/Hint";
@@ -15,6 +33,7 @@ import type { RuleMatches } from "../ipc/bindings/RuleMatches";
 import { request, toBackendError } from "../ipc/client";
 import { confirmDone } from "../stores/notifications";
 import { useOverlay } from "../stores/overlay";
+import { type How, howOf, select, type Selection } from "../utils/multiSelect";
 import { useRequest } from "../utils/useRequest";
 import { HIGHLIGHT, httpSessions, httpStatus, newRule, useHttp } from "./store";
 
@@ -207,6 +226,7 @@ function Rules({ saved }: { saved: HttpRule[] }) {
     const target = drafts.findLast(({ rule }) => rule.name === wanted);
     if (target) setSelected(target.id);
   }
+  const [marks, setMarks] = useState<Selection<number>>({ ids: new Set(), anchor: undefined });
   const [problem, setProblem] = useState<string>();
   const [dragged, setDragged] = useState<number>();
   const rules = drafts.map(({ rule }) => rule);
@@ -248,13 +268,48 @@ function Rules({ saved }: { saved: HttpRule[] }) {
       })),
     });
 
+  const chosen = drafts.filter(({ id }) => marks.ids.has(id));
+  const choose = (id: number, how: How) => {
+    const order = drafts.map((other) => other.id);
+    setMarks(select(marks, order, id, how));
+    if (how === "only") setSelected(id);
+  };
+  const removeChosen = () => {
+    const left = drafts.filter(({ id }) => !marks.ids.has(id));
+    edit(left);
+    setMarks({ ids: new Set(), anchor: undefined });
+    if (!left.some(({ id }) => id === selected)) setSelected(left[0]?.id);
+  };
+  const switchChosen = (enabled: boolean) =>
+    edit(
+      drafts.map(({ id, rule }) =>
+        marks.ids.has(id) ? { id, rule: { ...rule, enabled } } : { id, rule },
+      ),
+    );
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Delete" && chosen.length > 0) removeChosen();
+    else if (event.key === "a" && event.ctrlKey) {
+      setMarks({ ids: new Set(drafts.map(({ id }) => id)), anchor: drafts[0]?.id });
+    } else return;
+    event.preventDefault();
+  };
+
   const list = (
     <div className="flex h-full flex-col">
       <div className="flex flex-none items-center gap-2 px-3 py-2">
         <button type="button" className="button inline-flex items-center gap-1.5" onClick={add}>
           <Plus size={14} /> New rule
         </button>
-        <span className="ml-auto text-secondary">Applied from top to bottom</span>
+        {chosen.length > 1 ? (
+          <div className="ml-auto flex items-center gap-1">
+            <span className="mr-1 text-secondary">{chosen.length} selected</span>
+            <Tool label="Switch on" icon={Power} onClick={() => switchChosen(true)} />
+            <Tool label="Switch off" icon={PowerOff} onClick={() => switchChosen(false)} />
+            <Tool label="Delete selected" icon={Trash2} onClick={removeChosen} />
+          </div>
+        ) : (
+          <span className="ml-auto truncate text-secondary">Applied from top to bottom</span>
+        )}
       </div>
       <ul aria-label="HTTP rules" className="min-h-0 flex-1 overflow-y-auto">
         {drafts.map(({ id, rule }, position) => (
@@ -263,7 +318,9 @@ function Rules({ saved }: { saved: HttpRule[] }) {
             key={id}
             draggable
             className={`flex items-start gap-2 border-l-2 px-3 py-1.5 ${
-              id === selected ? "border-accent bg-active" : "border-transparent hover:bg-hover"
+              id === selected ? "border-accent" : "border-transparent"
+            } ${
+              id === selected || marks.ids.has(id) ? "bg-active" : "hover:bg-hover"
             } ${rule.enabled ? "" : "opacity-60"} ${dragged === position ? "opacity-40" : ""}`}
             onDragStart={() => setDragged(position)}
             onDragEnd={() => setDragged(undefined)}
@@ -283,7 +340,8 @@ function Rules({ saved }: { saved: HttpRule[] }) {
               type="button"
               aria-current={id === selected}
               className="min-w-0 flex-1 text-left"
-              onClick={() => setSelected(id)}
+              onClick={(event) => choose(id, howOf(event))}
+              onKeyDown={onKeyDown}
             >
               <span className="block truncate">{rule.name || "Without a name"}</span>
               <span className="block truncate text-secondary">{summary(rule)}</span>

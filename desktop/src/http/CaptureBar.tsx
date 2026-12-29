@@ -251,7 +251,10 @@ export function CaptureBar({
             Export
           </button>
           {!live && session !== undefined && (
-            <Tool label="Delete session" onClick={() => deleteSessions([session])}>
+            <Tool
+              label="Delete session"
+              onClick={() => deleteSessions((sessions ?? []).filter(({ id }) => id === session))}
+            >
               <Trash2 size={15} />
             </Tool>
           )}

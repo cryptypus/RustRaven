@@ -122,6 +122,14 @@ test("the proxy records, holds and changes requests, and keeps them", async ({ a
   await expect(page.getByRole("button", { name: "Start capture" })).toBeVisible();
   await page.getByRole("treeitem", { name: "Rules", exact: true }).click();
   await expect(page.getByRole("button", { name: /^Hold 127.0.0.1/ })).toBeVisible();
+
+  const inspector = page.getByRole("tree", { name: "HTTP inspector" });
+  const sessions = inspector.getByRole("treeitem", { name: /^\d{4}-/ });
+  await expect(sessions).toHaveCount(1);
+  await sessions.first().click({ modifiers: ["Control"] });
+  await page.keyboard.press("Delete");
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(sessions).toHaveCount(0);
   origin.close();
 });
 

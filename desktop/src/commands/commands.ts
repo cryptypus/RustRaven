@@ -20,7 +20,7 @@ import { useShell } from "../stores/shell";
 import { useSystem } from "../stores/system";
 import {
   createWorkspace,
-  deleteWorkspace,
+  deleteWorkspaces,
   openWorkspace,
   renameWorkspace,
   resetLayout,
@@ -319,7 +319,7 @@ export const COMMANDS: Command[] = [
     id: "workspace.delete",
     title: "Delete Workspace",
     enabled: () => useWorkspaces.getState().names.length > 1,
-    run: () => confirmDelete(currentWorkspace()),
+    run: () => deleteWorkspaces([currentWorkspace()]),
   },
   { id: "workspace.reset", title: "Reset Layout", run: resetLayout },
   {
@@ -352,16 +352,6 @@ export function promptRename(name: string) {
     value: name,
     action: "Rename",
     submit: (to) => renameWorkspace(name, to),
-  });
-}
-
-export function confirmDelete(name: string) {
-  useOverlay.getState().show({
-    kind: "confirm",
-    title: `Delete “${name}”?`,
-    message: "Its layout is removed. Collected data is not affected.",
-    action: "Delete",
-    confirm: () => deleteWorkspace(name),
   });
 }
 

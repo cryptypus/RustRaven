@@ -1,44 +1,58 @@
-import { Bookmark, X } from "lucide-react";
+import { Bookmark, Search } from "lucide-react";
 import { useEffect } from "react";
 import { create } from "zustand";
 
+import { Tree, type TreeRow } from "../components/Tree";
 import type { SavedSearch } from "../ipc/bindings/SavedSearch";
 import { request } from "../ipc/client";
+import { deleteEntries } from "../menus/deleteEntries";
+import { confirmDeletion } from "../stores/deletion";
 import { run } from "../stores/notifications";
 import { useOverlay } from "../stores/overlay";
 
 const useSaved = create<{ items: SavedSearch[] }>()(() => ({ items: [] }));
 
+function remove(items: SavedSearch[]) {
+  confirmDeletion({
+    items,
+    names: ["saved search", "saved searches"],
+    message: "Only the search itself is forgotten, not what it finds.",
+    nameOf: ({ name }) => name,
+    remove: async ({ name }) =>
+      useSaved.setState({ items: await request("search.delete", { name }) }),
+  });
+}
+
 export function SavedSearches({ onChoose }: { onChoose: (query: string) => void }) {
   const items = useSaved((state) => state.items);
   useEffect(() => run(async () => useSaved.setState({ items: await request("search.saved") })), []);
+  if (items.length === 0) return null;
+  const rows = items.map(({ name, query }) => ({
+    id: name,
+    label: name,
+    detail: query,
+    keepLabel: true,
+    depth: 0,
+    icon: Bookmark,
+  }));
+  const itemsOf = (chosen: TreeRow[]) =>
+    items.filter(({ name }) => chosen.some(({ id }) => id === name));
+  const onOpen = (row: TreeRow) => itemsOf([row]).forEach(({ query }) => onChoose(query));
   return (
-    <ul>
-      {items.map(({ name, query }) => (
-        <li key={name} className="flex items-center gap-2 px-3 hover:bg-hover" title={query}>
-          <Bookmark size={14} className="flex-none text-secondary" />
-          <button
-            type="button"
-            className="h-6 min-w-0 flex-1 truncate text-left"
-            onClick={() => onChoose(query)}
-          >
-            {name}
-          </button>
-          <button
-            type="button"
-            aria-label={`Forget ${name}`}
-            className="icon-button size-5"
-            onClick={() =>
-              run(async () =>
-                useSaved.setState({ items: await request("search.delete", { name }) }),
-              )
-            }
-          >
-            <X size={13} />
-          </button>
-        </li>
-      ))}
-    </ul>
+    <Tree
+      label="Saved searches"
+      rows={rows}
+      onOpen={onOpen}
+      onToggle={() => undefined}
+      selectable={() => true}
+      onDelete={(chosen) => remove(itemsOf(chosen))}
+      menu={(row, all) => [
+        ...(all.length > 1
+          ? []
+          : [{ label: "Search", icon: Search, run: () => onOpen(row) }, "separator" as const]),
+        ...deleteEntries(all, rows, (chosen) => remove(itemsOf(chosen))),
+      ]}
+    />
   );
 }
 

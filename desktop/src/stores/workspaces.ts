@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import { request } from "../ipc/client";
 import { defaultWorkspace, parseWorkspace, workspaceOf } from "../layout/workspace";
+import { confirmDeletion } from "./deletion";
 import { useEditors } from "./editors";
 import { notify, run } from "./notifications";
 import { useShell } from "./shell";
@@ -94,4 +95,21 @@ export function startWorkspaces(): () => void {
   };
   const stops = [useEditors.subscribe(saveOnChange), useShell.subscribe(saveOnChange)];
   return () => stops.forEach((stop) => stop());
+}
+
+/** One workspace always stays: the current one, if all are chosen. */
+export function deleteWorkspaces(chosen: string[]) {
+  const { names, current } = useWorkspaces.getState();
+  const all = chosen.length === names.length;
+  const items = all ? chosen.filter((name) => name !== current) : chosen;
+  confirmDeletion({
+    // Deleting the current one opens another, which should not be deleted right after.
+    items: items.toSorted((a, b) => Number(a === current) - Number(b === current)),
+    names: ["workspace", "workspaces"],
+    message: all
+      ? `The layouts are removed. “${current}” stays, because one is always needed. Collected data is not affected.`
+      : "The layout is removed. Collected data is not affected.",
+    nameOf: (name) => name,
+    remove: deleteWorkspace,
+  });
 }

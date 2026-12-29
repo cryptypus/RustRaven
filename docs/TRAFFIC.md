@@ -75,7 +75,7 @@ Recognised: Ethernet, ARP, IPv4, IPv6, TCP, UDP, ICMP, DNS, HTTP, TLS, QUIC, and
 
 Traffic within this computer, including that between a program and the HTTP proxy, does not pass an interface and is not seen. Packets are kept up to 9,000 bytes each. If the computer is too busy, packets are missed, and their number is shown.
 
-Captures are pcapng files in `%LOCALAPPDATA%\RustRaven\captures`. Wireshark and other tools can open them. They follow the same retention as events.
+Finished captures are listed under Monitoring in the sidebar, where several can be deleted at once. They are pcapng files in `%LOCALAPPDATA%\RustRaven\captures`. Wireshark and other tools can open them. They follow the same retention as events.
 
 ## Filters
 

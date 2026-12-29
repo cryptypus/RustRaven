@@ -11,13 +11,12 @@ import type { PacketRow } from "../ipc/bindings/PacketRow";
 import { request, toBackendError } from "../ipc/client";
 import { copy } from "../menus/copy";
 import { confirmDone, run } from "../stores/notifications";
-import { useOverlay } from "../stores/overlay";
-import { createPolled } from "../stores/polled";
 import { promptRestart } from "../stores/restart";
 import { useSystem } from "../stores/system";
 import { chooseFolder } from "../utils/choosePath";
 import { formatBytes, formatCount, formatTimestamp } from "../utils/format";
 import { useRequest } from "../utils/useRequest";
+import { captures, deleteCaptures, packetStatus, usePacketView } from "./store";
 
 const LIVE_MS = 500;
 /** Rows kept in the list. A filter finds the others. */
@@ -28,9 +27,6 @@ const SIZES = [
   ["1000", "1 GB"],
   ["4096", "4 GB"],
 ] as const;
-
-const status = createPolled(() => request("packet.status"), 1_000);
-const captures = createPolled(() => request("packet.sessions"), 3_000);
 
 const time = (micros: number) => {
   const date = new Date(micros / 1_000);
@@ -99,22 +95,22 @@ function usePackets(session: number | undefined, filter: string, live: boolean) 
 }
 
 export default function PacketsEditor() {
-  const { data } = status.use();
+  const { data } = packetStatus.use();
   const { data: sessions } = captures.use();
-  const [chosen, setChosen] = useState("");
   const [filter, setFilter] = useState("");
-  const [selected, setSelected] = useState<number>();
+  const { session: chosen, selected } = usePacketView();
+  const setSelected = (index: number | undefined) => usePacketView.setState({ selected: index });
 
   const running = data?.running ?? undefined;
   const active = running?.session;
-  const session = chosen === "" ? (active ?? sessions?.[0]?.session) : Number(chosen);
+  const session = chosen ?? active ?? sessions?.[0]?.session;
   const live = active !== undefined && session === active;
   const { packets, error } = usePackets(session, filter, live);
 
   const stop = () =>
     run(async () => {
       await request("packet.stop");
-      await Promise.all([status.refresh(), captures.refresh()]);
+      await Promise.all([packetStatus.refresh(), captures.refresh()]);
     });
   const save = () =>
     run(async () => {
@@ -123,21 +119,6 @@ export default function PacketsEditor() {
       const path = await request("packet.export", { session, filter, folder });
       confirmDone(`Written to ${path}`);
     });
-  const remove = () =>
-    useOverlay.getState().show({
-      kind: "confirm",
-      title: "Delete this capture?",
-      message: "Its file is deleted. Exported files are not.",
-      action: "Delete",
-      confirm: async () => {
-        if (session === undefined) return;
-        await request("packet.delete", { session });
-        setChosen("");
-        setSelected(undefined);
-        await captures.refresh();
-      },
-    });
-
   const menu = (packet: PacketRow): MenuEntry[] => {
     const entries: MenuEntry[] = [];
     const only = (label: string, next: string) =>
@@ -173,8 +154,7 @@ export default function PacketsEditor() {
       ) : (
         <Start
           onStart={() => {
-            setChosen("");
-            setSelected(undefined);
+            usePacketView.setState({ session: undefined, selected: undefined });
           }}
         />
       )}
@@ -188,7 +168,7 @@ export default function PacketsEditor() {
         />
         <Pick
           label="Capture"
-          value={chosen}
+          value={chosen === undefined ? "" : String(chosen)}
           options={[
             ["", running ? "Now" : "Latest capture"],
             ...(sessions ?? []).map(
@@ -197,8 +177,10 @@ export default function PacketsEditor() {
             ),
           ]}
           onChange={(value) => {
-            setChosen(value);
-            setSelected(undefined);
+            usePacketView.setState({
+              session: value === "" ? undefined : Number(value),
+              selected: undefined,
+            });
           }}
         />
         <output className="text-secondary">
@@ -213,7 +195,9 @@ export default function PacketsEditor() {
               type="button"
               aria-label="Delete capture"
               className="icon-button size-7"
-              onClick={remove}
+              onClick={() =>
+                deleteCaptures((sessions ?? []).filter((other) => other.session === session))
+              }
             >
               <Trash2 size={15} />
             </button>
@@ -268,7 +252,7 @@ function Start({ onStart }: { onStart: () => void }) {
           megabytes: Number(size),
         });
         onStart();
-        await status.refresh();
+        await packetStatus.refresh();
       } finally {
         setStarting(false);
       }

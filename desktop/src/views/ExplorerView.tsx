@@ -1,7 +1,7 @@
-import { ArrowRight, Columns2, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Columns2, ExternalLink, History, Pencil, Plus } from "lucide-react";
 import { useEffect } from "react";
 
-import { confirmDelete, promptRename, runCommand } from "../commands/commands";
+import { promptRename, runCommand } from "../commands/commands";
 import { VIEW_INFO } from "../components/ActivityBar";
 import { EDITOR_ICON, WorkspaceIcon } from "../components/icons";
 import type { MenuEntry } from "../components/Menu";
@@ -9,13 +9,20 @@ import { Tree, type TreeRow } from "../components/Tree";
 import { editorTitle } from "../editors/Editor";
 import type { EditorInput } from "../layout/editors";
 import type { ViewId } from "../layout/shell";
+import { deleteEntries } from "../menus/deleteEntries";
 import { createInvestigation } from "../menus/evidence";
+import { captures, deleteCaptures, usePacketView } from "../packets/store";
 import { useAlerts } from "../stores/alerts";
 import { useEditors } from "../stores/editors";
-import { refreshInvestigations, useInvestigations } from "../stores/investigations";
+import {
+  deleteInvestigations,
+  refreshInvestigations,
+  useInvestigations,
+} from "../stores/investigations";
 import { openBeside, openEvents, openInvestigation } from "../stores/navigation";
 import { run } from "../stores/notifications";
-import { openWorkspace, useWorkspaces } from "../stores/workspaces";
+import { deleteWorkspaces, openWorkspace, useWorkspaces } from "../stores/workspaces";
+import { formatBytes, formatTimestamp } from "../utils/format";
 
 const SYSTEM: EditorInput[] = [
   { type: "overview" },
@@ -41,6 +48,7 @@ export function ExplorerView({ view }: { view: ListView }) {
   const { data: alerts } = useAlerts();
   const investigations = useInvestigations((state) => state.items);
   useEffect(() => run(refreshInvestigations), []);
+  const { data: captured } = captures.use();
   const newAlerts = (alerts ?? []).filter(({ status }) => status === "new").length;
   const placeRow = (input: EditorInput): TreeRow => ({
     id: `place:${input.type}`,
@@ -51,7 +59,16 @@ export function ExplorerView({ view }: { view: ListView }) {
   });
   const lists: Record<ListView, () => TreeRow[]> = {
     explorer: () => SYSTEM.map(placeRow),
-    monitoring: () => MONITORING.map(placeRow),
+    monitoring: () => [
+      ...MONITORING.map(placeRow),
+      ...(captured ?? []).map(({ session, started_at, size_bytes }) => ({
+        id: `capture:${session}`,
+        label: formatTimestamp(started_at).slice(0, 16),
+        detail: formatBytes(size_bytes),
+        depth: 0,
+        icon: History,
+      })),
+    ],
     investigations: () => [
       ...investigations.map(({ id, name, status }) => ({
         id: `investigation:${id}`,
@@ -79,9 +96,20 @@ export function ExplorerView({ view }: { view: ListView }) {
   const investigation = (row: TreeRow) =>
     investigations.find(({ id }) => row.id === `investigation:${id}`);
 
+  const capture = (row: TreeRow) =>
+    captured?.find(({ session }) => row.id === `capture:${session}`);
+
   const onOpen = (row: TreeRow) => {
     const input = place(row);
     const found = investigation(row);
+    const saved = capture(row);
+    if (saved) {
+      usePacketView.setState({ session: saved.session, selected: undefined });
+      open({ type: "packets" });
+      return;
+    }
+    // The page itself shows the running or latest capture.
+    if (input?.type === "packets") usePacketView.setState({ session: undefined });
     if (input?.type === "events") openEvents();
     else if (input) open(input);
     else if (found) openInvestigation(found.id, found.name);
@@ -90,7 +118,27 @@ export function ExplorerView({ view }: { view: ListView }) {
     else if (row.label !== current) run(() => openWorkspace(row.label));
   };
 
-  const menu = (row: TreeRow): MenuEntry[] => {
+  const isSaved = (row: TreeRow) =>
+    !row.id.startsWith("new-") && place(row) === undefined && view !== "explorer";
+  const remove = (chosen: TreeRow[]) => {
+    const has = (id: string) => chosen.some((row) => row.id === id);
+    if (view === "monitoring") {
+      deleteCaptures((captured ?? []).filter(({ session }) => has(`capture:${session}`)));
+    } else if (view === "investigations") {
+      deleteInvestigations(investigations.filter(({ id }) => has(`investigation:${id}`)));
+    } else deleteWorkspaces(names.filter((name) => has(`workspace:${name}`)));
+  };
+
+  const menu = (row: TreeRow, all: TreeRow[]): MenuEntry[] => {
+    const deleting = deleteEntries(all, rows.filter(isSaved), remove);
+    if (all.length > 1) return deleting;
+    if (capture(row)) {
+      return [
+        { label: "Open", icon: ExternalLink, run: () => onOpen(row) },
+        "separator",
+        ...deleting,
+      ];
+    }
     const input = place(row);
     if (input) {
       return [
@@ -108,6 +156,8 @@ export function ExplorerView({ view }: { view: ListView }) {
           icon: Columns2,
           run: () => openBeside({ type: "investigation", id, name }),
         },
+        "separator",
+        ...deleting,
       ];
     }
     if (row.id.startsWith("new-")) return [];
@@ -116,13 +166,7 @@ export function ExplorerView({ view }: { view: ListView }) {
       entries.push({ label: "Switch to this", icon: ArrowRight, run: () => onOpen(row) });
     }
     entries.push({ label: "Rename", icon: Pencil, run: () => promptRename(row.label) });
-    if (names.length > 1) {
-      entries.push("separator", {
-        label: "Delete",
-        icon: Trash2,
-        run: () => confirmDelete(row.label),
-      });
-    }
+    if (names.length > 1) entries.push("separator", ...deleting);
     return entries;
   };
 
@@ -133,6 +177,8 @@ export function ExplorerView({ view }: { view: ListView }) {
       onOpen={onOpen}
       onToggle={() => undefined}
       menu={menu}
+      selectable={isSaved}
+      onDelete={remove}
     />
   );
 }

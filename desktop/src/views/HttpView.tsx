@@ -1,8 +1,9 @@
-import { ExternalLink, History, Trash2 } from "lucide-react";
+import { ExternalLink, History } from "lucide-react";
 
 import { EDITOR_ICON } from "../components/icons";
 import type { MenuEntry } from "../components/Menu";
 import { Tree, type TreeRow } from "../components/Tree";
+import { deleteEntries } from "../menus/deleteEntries";
 import { deleteSessions, httpSessions, httpStatus, NO_MARKS, useHttp } from "../http/store";
 import { useEditors } from "../stores/editors";
 import { formatTimestamp } from "../utils/format";
@@ -41,32 +42,26 @@ export function HttpView() {
     });
     open({ type: "http" });
   };
+  const sessionsOf = (chosen: TreeRow[]) =>
+    (sessions ?? []).filter(({ id }) => chosen.some((row) => row.id === String(id)));
+  const isSession = ({ id }: TreeRow) => !Number.isNaN(Number(id));
   return (
     <Tree
       label="HTTP inspector"
       rows={rows}
       onOpen={onOpen}
       onToggle={() => undefined}
-      menu={(row) => {
-        const entries: MenuEntry[] = [
-          { label: "Open", icon: ExternalLink, run: () => onOpen(row) },
+      selectable={isSession}
+      onDelete={(chosen) => deleteSessions(sessionsOf(chosen))}
+      menu={(row, all) => {
+        const show: MenuEntry = { label: "Open", icon: ExternalLink, run: () => onOpen(row) };
+        if (!isSession(row)) return [show];
+        return [
+          ...(all.length > 1 ? [] : [show, "separator" as const]),
+          ...deleteEntries(all, rows.filter(isSession), (chosen) =>
+            deleteSessions(sessionsOf(chosen)),
+          ),
         ];
-        const session = Number(row.id);
-        if (Number.isNaN(session)) return entries;
-        entries.push("separator", {
-          label: "Delete session",
-          icon: Trash2,
-          run: () => deleteSessions([session]),
-        });
-        const all = (sessions ?? []).map(({ id }) => id);
-        if (all.length > 1) {
-          entries.push({
-            label: "Delete all past sessions",
-            icon: Trash2,
-            run: () => deleteSessions(all),
-          });
-        }
-        return entries;
       }}
     />
   );

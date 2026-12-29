@@ -83,7 +83,8 @@ The interface has one Tauri command, `ipc_request`. It takes a `Request` and ret
 | `http.configure` | `HttpSettings` | `HttpStatus` | Keeps settings for the next start, or applies them at once while the proxy runs. |
 | `http.sessions` | none | `Vec<HttpSessionInfo>` | Finished sessions, latest first. |
 | `http.delete` | `TrafficSessionRequest` | nothing |  |
-| `http.list` | `TrafficListRequest` | `ExchangePage` | Requests that are new or changed since a version. |
+| `http.delete_requests` | `HttpDeleteRequest` | `u32` | Deletes requests for good. Returns how many, because those in progress stay. |
+| `http.list` | `TrafficListRequest` | `ExchangePage` | Requests that are new, changed or deleted since a version. |
 | `http.get` | `TrafficItemRequest` | `ExchangeDetail` |  |
 | `http.answer` | `HttpAnswerRequest` | nothing | Decides about a message that a breakpoint holds. |
 | `http.hold` | `HttpHoldRequest` | `HttpStatus` | Holds every request or every response until the user decides. |
@@ -92,7 +93,7 @@ The interface has one Tauri command, `ipc_request`. It takes a `Request` and ret
 | `http.try_rule` | `HttpTryRuleRequest` | `RuleMatches` | Counts the recorded requests that a rule would have applied to. |
 | `http.rules` | none | `Vec<HttpRule>` |  |
 | `http.rules_save` | `HttpRulesRequest` | `Vec<HttpRule>` | Replaces all rules. |
-| `http.export` | `TrafficExportRequest` | `String` | Writes a HAR file and returns its path. |
+| `http.export` | `HttpExportRequest` | `String` | Writes a HAR file and returns its path. |
 | `http.certificate_create` | none | `HttpStatus` |  |
 | `http.certificate_trust` | none | `HttpStatus` | Windows asks the user before it trusts the certificate. |
 | `http.certificate_remove` | none | `HttpStatus` |  |

@@ -2,6 +2,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { type How, howOf, select } from "../utils/multiSelect";
 import { useScrollMemory } from "../utils/scrollMemory";
 import { Menu, type MenuEntry } from "./Menu";
 
@@ -68,22 +69,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
 
   // Where a range with Shift begins.
   const anchor = useRef<string>(undefined);
-  const choose = (row: T, how: "only" | "toggle" | "range" = "only") => {
+  const choose = (row: T, how: How = "only") => {
     const key = id(row);
     setSelected(key);
     onSelect?.(row);
     if (!selection) return;
-    const from = sorted.findIndex((other) => id(other) === anchor.current);
-    if (how === "range" && from >= 0) {
-      const to = sorted.indexOf(row);
-      const range = sorted.slice(Math.min(from, to), Math.max(from, to) + 1);
-      selection.onChange(new Set(range.map(id)));
-      return;
-    }
-    anchor.current = key;
-    const next = new Set(how === "toggle" ? selection.ids : []);
-    if (!next.delete(key)) next.add(key);
-    selection.onChange(next);
+    const before = { ids: selection.ids, anchor: anchor.current };
+    const next = select(before, sorted.map(id), key, how);
+    anchor.current = next.anchor;
+    selection.onChange(next.ids);
   };
   const isSelected = (key: string) => (selection ? selection.ids.has(key) : key === selected);
 
@@ -235,9 +229,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     transform: `translateY(${item.start}px)`,
                     boxShadow: mark?.(row) && `inset 3px 0 ${mark(row)}`,
                   }}
-                  onClick={(event) =>
-                    choose(row, event.shiftKey ? "range" : event.ctrlKey ? "toggle" : "only")
-                  }
+                  onClick={(event) => choose(row, howOf(event))}
                   onDoubleClick={() => onOpen(row)}
                 >
                   {columns.map((column) => (

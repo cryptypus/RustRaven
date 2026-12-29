@@ -1,4 +1,11 @@
-export const VIEWS = ["explorer", "monitoring", "http", "investigations", "workspaces", "search"] as const;
+export const VIEWS = [
+  "explorer",
+  "monitoring",
+  "http",
+  "investigations",
+  "workspaces",
+  "search",
+] as const;
 export type ViewId = (typeof VIEWS)[number];
 
 export const PANELS = ["terminal", "output", "problems"] as const;

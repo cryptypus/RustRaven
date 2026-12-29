@@ -78,6 +78,7 @@ export function mockBackend(overrides: Partial<Backend> = {}) {
           authority: null,
         };
       case "http.sessions":
+      case "packet.sessions":
         return [];
       case "config.update":
         backend.settings = { ...backend.settings, config: request.params };

@@ -1,8 +1,9 @@
 import { clearMocks } from "@tauri-apps/api/mocks";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 
 import { httpSessions, httpStatus, useHttp } from "../../src/http/store";
+import { captures, packetStatus, usePacketView } from "../../src/packets/store";
 import { useAlertStore } from "../../src/stores/alerts";
 import { useEditors } from "../../src/stores/editors";
 import { useHardwareStore } from "../../src/stores/hardware";
@@ -15,6 +16,9 @@ import { useProcessView } from "../../src/stores/processView";
 import { useShell } from "../../src/stores/shell";
 import { useSystem } from "../../src/stores/system";
 import { useWorkspaces } from "../../src/stores/workspaces";
+
+// The first test of a file also loads the editors, which takes longer on a busy computer.
+configure({ asyncUtilTimeout: 3_000 });
 
 // jsdom does no layout, so virtualized lists would see a height of zero and show nothing.
 Object.defineProperties(Element.prototype, {
@@ -30,6 +34,9 @@ globalThis.ResizeObserver = class {
 };
 
 beforeEach(() => {
+  captures.store.setState(captures.store.getInitialState(), true);
+  packetStatus.store.setState(packetStatus.store.getInitialState(), true);
+  usePacketView.setState(usePacketView.getInitialState(), true);
   httpSessions.store.setState(httpSessions.store.getInitialState(), true);
   httpStatus.store.setState(httpStatus.store.getInitialState(), true);
   useHttp.setState(useHttp.getInitialState(), true);

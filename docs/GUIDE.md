@@ -19,6 +19,8 @@ Details that do not fit in the [README](../README.md).
 
 Right-click almost anything for what can be done with it.
 
+Saved things can be deleted several at once: HTTP sessions and requests, packet captures, HTTP rules, investigations, workspaces and saved searches. Select them with Ctrl, Shift or Ctrl+A and press Delete. One question covers all of them, and one workspace always stays. Recorded events and single pieces of evidence cannot be deleted this way.
+
 Every command and its shortcut is listed in Settings under Keyboard shortcuts, where you can change them. If a shortcut does nothing, another program may have claimed it for the whole of Windows.
 
 A workspace remembers its tabs, splits and panels.
