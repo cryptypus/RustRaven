@@ -99,8 +99,9 @@ const recorded = (exchanges: Exchange[]) => ({
 
 describe("the HTTP inspector", () => {
   it("captures through the Windows proxy with one click", async () => {
+    const trusted = { ...STOPPED, authority: { ...AUTHORITY, trusted: true } };
     const { backend, sent } = mockBackend({
-      answers: { "http.status": () => STOPPED, "http.start": () => RUNNING },
+      answers: { "http.status": () => trusted, "http.start": () => RUNNING },
     });
     await open({ type: "http" });
     backend.answers["http.status"] = () => RUNNING;
@@ -109,6 +110,58 @@ describe("the HTTP inspector", () => {
     expect(await screen.findByRole("button", { name: "Stop capture" })).toBeTruthy();
     expect(screen.getByText(/Stopping puts the old setting back/)).toBeTruthy();
     expect(screen.getByText("Capturing, Windows proxy is set")).toBeTruthy();
+  });
+
+  it("asks for the certificate when capturing starts", async () => {
+    let created = 0;
+    let refused = true;
+    const status = () => (created > 0 ? { ...STOPPED, authority: AUTHORITY } : STOPPED);
+    const { sent } = mockBackend({
+      answers: {
+        "http.status": status,
+        "http.certificate_create": () => {
+          created += 1;
+          return status();
+        },
+        "http.certificate_trust": () => {
+          if (refused) throw { code: "internal", message: "windows refused" };
+          return status();
+        },
+        "http.start": () => RUNNING,
+      },
+    });
+    await open({ type: "http" });
+    await userEvent.click(await screen.findByRole("button", { name: "Start capture" }));
+    const dialog = await screen.findByRole("dialog", { name: "Decrypt HTTPS?" });
+    expect(sent("http.start")).toHaveLength(0);
+    expect(created).toBe(0);
+
+    // Refusing in Windows starts nothing, and a second attempt uses the same certificate.
+    await userEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(await within(dialog).findByRole("alert")).toBeTruthy();
+    expect(sent("http.start")).toHaveLength(0);
+    refused = false;
+    await userEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await waitFor(() =>
+      expect(sent("http.start")).toMatchObject([{ params: { decrypt_hosts: ["*"] } }]),
+    );
+    expect(created).toBe(1);
+  });
+
+  it("can start without the certificate, or not at all", async () => {
+    const { sent } = mockBackend({
+      answers: { "http.status": () => STOPPED, "http.start": () => RUNNING },
+    });
+    await open({ type: "http" });
+    const start = await screen.findByRole("button", { name: "Start capture" });
+    await userEvent.click(start);
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(sent("http.start")).toHaveLength(0);
+    await userEvent.click(start);
+    await userEvent.click(await screen.findByRole("button", { name: "Start without it" }));
+    await waitFor(() => expect(sent("http.start")).toMatchObject([{ params: SETTINGS }]));
+    expect(sent("http.certificate_create")).toHaveLength(0);
+    expect(sent("http.certificate_trust")).toHaveLength(0);
   });
 
   it("explains decryption before it creates or trusts a certificate", async () => {

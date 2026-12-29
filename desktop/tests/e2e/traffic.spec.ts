@@ -40,6 +40,8 @@ test("the proxy records, holds and changes requests, and keeps them", async ({ a
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByRole("form", { name: "Capture settings" })).toHaveCount(0);
   await page.getByRole("button", { name: "Start capture" }).click();
+  // Nor may Windows trust a certificate because of a test.
+  await page.getByRole("dialog").getByRole("button", { name: "Start without it" }).click();
   const proxy = await page.getByRole("button", { name: /^127\.0\.0\.1:\d+$/ }).textContent();
   if (!proxy) throw new Error("The proxy shows no address");
 

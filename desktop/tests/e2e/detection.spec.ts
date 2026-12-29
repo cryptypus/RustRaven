@@ -57,9 +57,10 @@ test("a rule raises an alert that becomes evidence and survives a restart", asyn
 
   // Long enough to be seen by the process list, which is read every two seconds.
   spawn("C:\\Windows\\System32\\PING.EXE", ["-n", "6", "127.0.0.1"], { stdio: "ignore" });
-  await expect(page.getByRole("button", { name: /1 new alert/ })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /1 new alert/ }).click();
-  await page.getByRole("grid", { name: "Alerts" }).getByText("Ping was started").dblclick();
+  // Other rules may have found something in what this computer logged earlier.
+  await page.getByRole("button", { name: /\d new alert/ }).click({ timeout: 20_000 });
+  const alerts = page.getByRole("grid", { name: "Alerts" });
+  await alerts.getByText("Ping was started").dblclick({ timeout: 20_000 });
   await expect(page.getByText("Rare in everyday use.")).toBeVisible();
   await expect(page.getByText("PING.EXE", { exact: true }).first()).toBeVisible();
 

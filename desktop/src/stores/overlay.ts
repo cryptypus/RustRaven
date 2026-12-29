@@ -30,6 +30,8 @@ export type Overlay =
       message: string;
       action: string;
       confirm: () => Promise<void>;
+      /** Another way to go on, besides doing nothing. */
+      other?: { label: string; run: () => void } | undefined;
     };
 
 interface OverlayState {

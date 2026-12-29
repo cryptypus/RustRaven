@@ -263,7 +263,12 @@ function Prompt({ overlay }: { overlay: OverlayOf<"prompt"> }) {
 
 function Confirm({ overlay }: { overlay: OverlayOf<"confirm"> }) {
   return (
-    <ActionForm title={overlay.title} action={overlay.action} submit={overlay.confirm}>
+    <ActionForm
+      title={overlay.title}
+      action={overlay.action}
+      submit={overlay.confirm}
+      other={overlay.other}
+    >
       <p>{overlay.message}</p>
     </ActionForm>
   );
@@ -274,10 +279,11 @@ interface ActionFormProps {
   action: string;
   disabled?: boolean;
   submit: () => Promise<void>;
+  other?: { label: string; run: () => void } | undefined;
   children: ReactNode;
 }
 
-function ActionForm({ title, action, disabled = false, submit, children }: ActionFormProps) {
+function ActionForm({ title, action, disabled = false, submit, other, children }: ActionFormProps) {
   const close = useOverlay((state) => state.close);
   const [error, setError] = useState<string>();
   const onSubmit = async (event: FormEvent) => {
@@ -302,6 +308,18 @@ function ActionForm({ title, action, disabled = false, submit, children }: Actio
         <button type="button" className="button" onClick={close}>
           Cancel
         </button>
+        {other && (
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              close();
+              other.run();
+            }}
+          >
+            {other.label}
+          </button>
+        )}
         <button type="submit" className="button button-primary" disabled={disabled}>
           {action}
         </button>

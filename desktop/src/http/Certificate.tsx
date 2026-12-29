@@ -12,8 +12,12 @@ const trust = async () => {
   await httpStatus.refresh();
 };
 
-/** Creates and trusts the certificate if needed, and then goes on. */
-export function setUpDecryption(authority: AuthorityInfo | null, done: () => void) {
+/** Creates and trusts the certificate if needed, and then goes on. `without` goes on without it. */
+export function setUpDecryption(
+  authority: AuthorityInfo | null,
+  done: () => void,
+  without?: { label: string; run: () => void },
+) {
   if (authority?.trusted) {
     done();
     return;
@@ -25,10 +29,13 @@ export function setUpDecryption(authority: AuthorityInfo | null, done: () => voi
       "RustRaven needs a certificate that Windows trusts. It is made on this computer, and only your account can read its key. While it is trusted, whoever could steal that key could pretend to be any website to you. Requests then show everything, including passwords. Windows asks you once more. You can remove the certificate in the capture settings.",
     action: "Continue",
     confirm: async () => {
-      if (!authority) await request("http.certificate_create");
+      // Asked again, because an attempt that Windows refused has created it already.
+      const now = await request("http.status");
+      if (!now.authority) await request("http.certificate_create");
       await trust();
       done();
     },
+    other: without,
   });
 }
 

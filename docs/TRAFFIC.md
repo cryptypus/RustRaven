@@ -14,6 +14,8 @@ Two separate tools. The HTTP inspector has its own icon in the left bar. Packet 
 
 "Start capture" starts a proxy on this computer and enters it as the proxy of Windows. Browsers and most programs then go through it by themselves. "Stop capture" puts your own setting back.
 
+Until Windows trusts the certificate for [decrypting HTTPS](#decrypting-https), every start asks for it first. "Start without it" captures as well, but HTTPS then shows only host, time and size.
+
 - **If RustRaven crashes**, a small helper that runs along with it puts the setting back at once. After a power cut, the next start of RustRaven does. Until then you can turn the proxy off in Windows' settings under Network & internet, Proxy.
 - **If you already use a proxy**, for example in a company, requests still go through it. A proxy script cannot be combined; you are told so and nothing changes.
 - **Some programs ignore the Windows proxy.** Enter the address from the top of the page in their own settings, or use it directly: `curl.exe -x 127.0.0.1:8888 http://example.com/`
@@ -38,7 +40,7 @@ At the top: send a request again, let all held requests go on, clear the list, h
 
 Without it, HTTPS is passed on unread. You see the host, the time and the size.
 
-"Decrypt HTTPS" creates a certificate on this computer and asks Windows to trust it for your account. Windows asks you once more. From then on the HTTPS of all hosts is readable. To limit that, enter hosts in the capture settings, such as `*.example.com`, or `*, -*.bank.example` for all but some.
+The question at the start, or "Decrypt HTTPS" later, creates a certificate on this computer and asks Windows to trust it for your account. Windows asks you once more. From then on the HTTPS of all hosts is readable. To limit that, enter hosts in the capture settings, such as `*.example.com`, or `*, -*.bank.example` for all but some.
 
 - **The certificate of the real server is always checked.** If it is not valid, the connection is refused and the list says why. This cannot be turned off.
 - **Some programs accept only their own certificates**, and some, like Firefox, have their own list. Their first connection to a host fails. RustRaven then passes that program and host on unread, so it works at the next attempt.

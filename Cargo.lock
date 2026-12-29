@@ -2978,7 +2978,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-ipc",
  "rustraven-runtime",
@@ -2987,7 +2987,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2999,7 +2999,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-correlation"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "serde",
@@ -3009,7 +3009,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-ipc",
  "rustraven-runtime",
@@ -3021,7 +3021,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-detection"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-correlation",
@@ -3033,7 +3033,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-etw"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-platform",
@@ -3046,7 +3046,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-eventlog"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "roxmltree",
  "rustraven-core",
@@ -3063,7 +3063,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-files"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-platform",
@@ -3078,7 +3078,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-forensics"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "serde",
@@ -3091,7 +3091,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-intelligence"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "serde_json",
@@ -3099,7 +3099,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-ipc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-correlation",
@@ -3119,7 +3119,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "png",
  "rustraven-core",
@@ -3132,7 +3132,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-process"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-platform",
@@ -3144,7 +3144,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-registry"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-platform",
@@ -3158,7 +3158,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-runtime"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-correlation",
@@ -3191,7 +3191,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-services"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-platform",
@@ -3201,7 +3201,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-storage"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "serde",
@@ -3217,7 +3217,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-telemetry"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustraven-core",
  "rustraven-storage",
@@ -3232,7 +3232,7 @@ dependencies = [
 
 [[package]]
 name = "rustraven-traffic"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "brotli-decompressor",

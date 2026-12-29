@@ -74,6 +74,18 @@ export function CaptureBar({
       await request("http.start", next);
       useHttp.setState({ session: undefined, selected: undefined, marked: NO_MARKS });
     });
+  // Without a trusted certificate HTTPS stays unread, so that is settled before the first request.
+  const ask = () =>
+    setUpDecryption(
+      authority,
+      () =>
+        start(
+          authority?.trusted || settings.decrypt_hosts.length > 0
+            ? settings
+            : { ...settings, decrypt_hosts: ["*"] },
+        ),
+      { label: "Start without it", run: () => start() },
+    );
   const apply = (next: HttpSettings) => change(() => request("http.configure", next));
   const decrypt = () => {
     if (decrypts) apply({ ...settings, decrypt_hosts: [] });
@@ -101,7 +113,7 @@ export function CaptureBar({
           type="button"
           className={`button inline-flex items-center gap-1.5 ${running ? "" : "button-primary"}`}
           disabled={busy}
-          onClick={() => (running ? change(() => request("http.stop")) : start())}
+          onClick={() => (running ? change(() => request("http.stop")) : ask())}
         >
           {running ? <Square size={13} className="text-critical" /> : <Play size={13} />}
           {running ? "Stop capture" : "Start capture"}

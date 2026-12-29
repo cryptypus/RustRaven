@@ -11,7 +11,7 @@
 
 **Windows monitoring, detection and forensics in one local app, built in Rust.**
 
-![Version](https://img.shields.io/badge/VERSION-0.1.0-00d66b?style=for-the-badge&labelColor=2b313a)
+![Version](https://img.shields.io/badge/VERSION-0.1.1-00d66b?style=for-the-badge&labelColor=2b313a)
 ![Platform](https://img.shields.io/badge/PLATFORM-WINDOWS%20X64-2563eb?style=for-the-badge&labelColor=2b313a)
 ![Data](https://img.shields.io/badge/DATA-STAYS%20LOCAL-64748b?style=for-the-badge&labelColor=2b313a)
 [![License](https://img.shields.io/badge/LICENSE-MIT-64748b?style=for-the-badge&labelColor=2b313a)](LICENSE)
@@ -135,7 +135,7 @@ flowchart LR
     T -.-> L
 ```
 
-HTTPS stays unread unless you turn on decryption. Server certificates are always checked.
+Starting a capture asks whether to decrypt HTTPS. It stays unread unless you agree. Server certificates are always checked.
 
 ---
 
